@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.4] - 2026-11-27
+
+### Changed
+- Renamed the API reference plugin and skill from `NnSwiftUIKit` to `nn-swift-ui-kit` and moved them to `Skills/nn-swift-ui-kit/`. Use `nn-swift-ui-kit` when invoking the skill.
+
 ## [4.2.3] - 2026-11-11
 
 No user-facing changes.
