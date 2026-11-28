@@ -1,5 +1,6 @@
 {
   "enabledPlugins": {
-    "NnSwiftUIKit@nn-swift-skills": true
+    "NnSwiftUIKit@nn-swift-skills": true,
+    "nn-swift-ui-kit@nn-skills-marketplace": true
   }
 }
