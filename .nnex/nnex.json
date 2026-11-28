@@ -8,7 +8,7 @@
       "name" : "NnSwiftUIKit",
       "path" : ".",
       "skills" : [
-        "Skills/NnSwiftUIKit"
+        "Skills/nn-swift-ui-kit"
       ],
       "targetType" : "library"
     }

@@ -179,7 +179,7 @@ Many components use `AccessibleItemInfo` for consistent accessibility:
 
 ## The NnSwiftUIKit Skill
 
-The published API reference skill lives in this repo, at `Skills/NnSwiftUIKit/`. It used to live in
+The published API reference skill lives in this repo, at `Skills/nn-swift-ui-kit/`. It used to live in
 `~/NobadiScripts/NnSkills/` — that path is dead, do not look for it there.
 
 It sits here so that **the API and its documentation change in the same PR.** When they lived in
@@ -194,7 +194,7 @@ as well, including behavior changes inside a public function body.
 
 ### `plugin.json` deliberately has no `version`
 
-`Skills/NnSwiftUIKit/.claude-plugin/plugin.json` intentionally carries **no `version` field.** The
+`Skills/nn-swift-ui-kit/.claude-plugin/plugin.json` intentionally carries **no `version` field.** The
 marketplace installs this skill from a git source and keys its cache by commit sha, so a
 hand-typed version number is a second thing to remember and the exact stale-number problem this
 arrangement exists to remove. Do not reintroduce it. The pinned `ref` in the marketplace manifest is
@@ -215,4 +215,4 @@ There is no tag-triggered bump workflow in this repo. Until the marketplace ref 
 consumers continue to receive the previously pinned release's documentation.
 
 Release preparation is configured in `.nnex/nnex.json`: the `NnSwiftUIKit` library target
-uses the repository root (`.`) and includes `Skills/NnSwiftUIKit` as its reference skill.
+uses the repository root (`.`) and includes `Skills/nn-swift-ui-kit` as its reference skill.

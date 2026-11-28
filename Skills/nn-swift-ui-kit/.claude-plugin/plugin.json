@@ -1,6 +1,6 @@
 {
   "version": "4.2.3",
-  "name": "NnSwiftUIKit",
+  "name": "nn-swift-ui-kit",
   "description": "NnSwiftUIKit Swift API reference — reusable SwiftUI components, error handling, font system, and view modifiers for iOS/macOS/watchOS.",
   "author": { "name": "Nikolai Nobadi" }
 }

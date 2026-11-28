@@ -1,5 +1,5 @@
 ---
-name: NnSwiftUIKit
+name: nn-swift-ui-kit
 description: NnSwiftUIKit Swift API reference for reusable SwiftUI components, error handling, async actions, font customization, and view modifiers. USE WHEN implementing SwiftUI views using NnSwiftUIKit, adding error handling with NnErrorHandlingContext, using AsyncTryButton, configuring fonts with FontSizeProvider, applying NnSwiftUIKit view modifiers, using AccessibleItemInfo, SliderStepperView, or OptionalStepper.
 user-invocable: true
 ---
@@ -11,7 +11,7 @@ Reusable SwiftUI components, view modifiers, and utilities for error handling, a
 **Dependency:** `https://github.com/nikolainobadi/NnSwiftUIKit.git` from `4.2.1`
 **Platforms:** iOS 17+ | macOS 13+ | watchOS 10+ | **Swift:** 6.0
 
-This skill lives in the package repo it documents (`Skills/NnSwiftUIKit/`), so the API and its
+This skill lives in the package repo it documents (`Skills/nn-swift-ui-kit/`), so the API and its
 reference change in the same PR. Source of truth is `Sources/NnSwiftUIKit/`.
 
 ## Context Files
