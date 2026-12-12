@@ -37,7 +37,7 @@ enum MyError: NnDisplayableError {
 public final class NnErrorHandlingContext
 ```
 
-The alert is shown while `currentAlert` is non-nil (`showingAlert` is computed from it). Dismissing the alert clears `currentAlert`, so no stale alert remains in the context.
+Use `performAction` to run custom actions through the injected context. The loading and alert properties are internal to NnSwiftUIKit. The modifier presents an alert while `currentAlert` is non-nil and clears it on dismissal.
 
 ### Methods
 

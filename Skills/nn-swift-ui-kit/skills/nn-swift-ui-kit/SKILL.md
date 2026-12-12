@@ -8,7 +8,7 @@ user-invocable: true
 
 Reusable SwiftUI components, view modifiers, and utilities for error handling, async operations, custom alerts, font customization, and UI utilities.
 
-**Dependency:** `https://github.com/nikolainobadi/NnSwiftUIKit.git` from `4.2.1`
+**Dependency:** `https://github.com/nikolainobadi/NnSwiftUIKit.git` from `5.0.0`
 **Platforms:** iOS 17+ | macOS 27+ | watchOS 10+ | **Swift:** 6.4
 
 This skill lives in the package repo it documents (`Skills/nn-swift-ui-kit/`), so the API and its

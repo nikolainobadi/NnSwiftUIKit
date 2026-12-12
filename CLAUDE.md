@@ -8,6 +8,8 @@ NnSwiftUIKit is a Swift Package offering reusable SwiftUI components, view modif
 
 ## Building and Testing
 
+`Package.swift` requires Swift tools 6.4 or later.
+
 ### Build Commands
 ```bash
 # Build the package
@@ -19,6 +21,11 @@ swift build -c release
 # Clean build artifacts
 swift package clean
 ```
+
+### Testing
+The `NnSwiftUIKitTests` target uses Swift Testing. Run the suite with `swift test`.
+
+`Tests/NnSwiftUIKitTests/NnErrorHandlingContextTests.swift` runs on `@MainActor`. Because `performAction` starts a `Task` and returns immediately, the tests use `waitUntil` to observe state changes and `AsyncStream` to hold actions open while checking the loading indicator.
 
 ### Opening in Xcode
 The package can be opened in Xcode using:
@@ -49,7 +56,7 @@ The error handling architecture is built around three interconnected components:
 
 **Integration Pattern:**
 - Apply `.withNnErrorHandling()` modifier at app/screen root level
-- This injects `NnErrorHandlingContext` into the environment and overlays loading/alert UI
+- `NnErrorHandlingContextModifier` owns the context in `@State`, injects it with `.environment(context)`, and presents the loading overlay and alerts
 - Use `AsyncTryButton` anywhere in the hierarchy—it automatically accesses the context
 
 ### Font Customization System

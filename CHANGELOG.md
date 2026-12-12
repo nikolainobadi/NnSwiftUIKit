@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-12
+
+### Changed
+- The package now requires Swift tools 6.4 or later. Update your Swift toolchain before upgrading. (breaking)
+- The minimum macOS version increased from 13 to 27. Raise your macOS deployment target to 27 or later. (breaking)
+- `NnErrorHandlingContext` now uses Swift Observation and no longer conforms to `ObservableObject`. In views that read the context directly, replace `@EnvironmentObject` with `@Environment(NnErrorHandlingContext.self)`. (breaking)
+
+### Fixed
+- Dismissing an error alert now clears it from `NnErrorHandlingContext`, restoring the default title and message.
+
 ## [4.2.4] - 2026-11-27
 
 ### Changed

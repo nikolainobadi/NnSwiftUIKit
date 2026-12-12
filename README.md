@@ -1,7 +1,7 @@
 
 # NnSwiftUIKit
 
-![Swift](https://badgen.net/badge/swift/6.0%2B/purple)
+![Swift](https://badgen.net/badge/swift/6.4%2B/purple)
 ![Platform](https://badgen.net/badge/platform/iOS%2017+%20%7C%20macOS%2027+%20%7C%20watchOS%2010+/blue)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
@@ -63,7 +63,7 @@ NnSwiftUIKit is a comprehensive Swift package offering reusable SwiftUI componen
 To integrate `NnSwiftUIKit` into your project, add it to your dependencies in your `Package.swift` file:
 
 ```swift
-.package(url: "https://github.com/nikolainobadi/NnSwiftUIKit.git", from: "4.2.4")
+.package(url: "https://github.com/nikolainobadi/NnSwiftUIKit.git", from: "5.0.0")
 ```
 
 ## Usage
