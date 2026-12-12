@@ -1,13 +1,14 @@
 import Foundation
+import Observation
 
 @MainActor
-public final class NnErrorHandlingContext: ObservableObject {
-    @Published var isLoading: Bool = false
-    @Published var showingAlert: Bool = false
-    @Published var currentAlert: NnErrorAlert? {
-        didSet {
-            showingAlert = currentAlert != nil
-        }
+@Observable
+public final class NnErrorHandlingContext {
+    var isLoading: Bool = false
+    var currentAlert: NnErrorAlert?
+
+    var showingAlert: Bool {
+        return currentAlert != nil
     }
 }
 
@@ -20,6 +21,14 @@ extension NnErrorHandlingContext {
     
     var alertMessage: String {
         return currentAlert?.message ?? "Something went wrong."
+    }
+}
+
+
+// MARK: - Alert
+extension NnErrorHandlingContext {
+    func dismissAlert() {
+        currentAlert = nil
     }
 }
 

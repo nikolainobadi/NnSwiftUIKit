@@ -2,10 +2,10 @@
 # NnSwiftUIKit
 
 ![Swift](https://badgen.net/badge/swift/6.0%2B/purple)
-![Platform](https://badgen.net/badge/platform/iOS%2017+%20%7C%20macOS%2013+%20%7C%20watchOS%2010+/blue)
+![Platform](https://badgen.net/badge/platform/iOS%2017+%20%7C%20macOS%2027+%20%7C%20watchOS%2010+/blue)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-NnSwiftUIKit is a comprehensive Swift package offering reusable SwiftUI components, view modifiers, and utilities for iOS (17+), macOS (13+), and watchOS (10+). The package focuses on error handling, async operations, custom alerts, font customization, and UI utilities designed to enhance your SwiftUI development experience.
+NnSwiftUIKit is a comprehensive Swift package offering reusable SwiftUI components, view modifiers, and utilities for iOS (17+), macOS (27+), and watchOS (10+). The package focuses on error handling, async operations, custom alerts, font customization, and UI utilities designed to enhance your SwiftUI development experience.
 
 ## Table of Contents
 
@@ -133,10 +133,12 @@ AsyncTryButton(
 }
 ```
 
-The `NnErrorHandlingContext` is automatically injected via environment and manages:
+The `NnErrorHandlingContext` is an `@Observable` class that is automatically injected via environment and manages:
 - Loading state with full-screen dimmed overlay and spinner
-- Error presentation via native SwiftUI alerts
+- Error presentation via native SwiftUI alerts (dismissing the alert clears it from the context)
 - Automatic error conversion from any thrown error to `NnErrorAlert`
+
+To read the context directly, use `@Environment(NnErrorHandlingContext.self)` (it is no longer an `ObservableObject`, so `@EnvironmentObject` will not find it).
 
 ### Custom Alerts
 Create alerts with fields or confirmations using provided view modifiers:

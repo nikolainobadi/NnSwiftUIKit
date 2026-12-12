@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct NnErrorHandlingContextModifier: ViewModifier {
-    @StateObject private var context = NnErrorHandlingContext()
+    @State private var context = NnErrorHandlingContext()
     
     let accentColor: Color
     let alertButtonText: String
@@ -9,8 +9,11 @@ struct NnErrorHandlingContextModifier: ViewModifier {
     func body(content: Content) -> some View {
         ZStack {
             content
-                .environmentObject(context)
-                .alert(context.alertTitle, isPresented: $context.showingAlert) {
+                .environment(context)
+                .alert(context.alertTitle, isPresented: Binding(
+                    get: { context.showingAlert },
+                    set: { if !$0 { context.dismissAlert() } }
+                )) {
                     Button(alertButtonText, role: .cancel) { }
                         #if !os(watchOS)
                         .keyboardShortcut(.defaultAction)

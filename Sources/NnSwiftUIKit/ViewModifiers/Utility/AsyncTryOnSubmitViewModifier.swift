@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AsyncTryOnSubmitViewModifier: ViewModifier {
-    @EnvironmentObject private var context: NnErrorHandlingContext
+    @Environment(NnErrorHandlingContext.self) private var context
     
     let submitLabel: SubmitLabel
     let hideLoadingIndicator: Bool

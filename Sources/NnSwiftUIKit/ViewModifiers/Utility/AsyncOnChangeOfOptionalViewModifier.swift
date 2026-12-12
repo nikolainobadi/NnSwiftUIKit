@@ -2,7 +2,7 @@
 import SwiftUI
 
 struct AsyncOnChangeOfOptionalViewModifier<Item: Equatable & Sendable>: ViewModifier {
-    @EnvironmentObject private var context: NnErrorHandlingContext
+    @Environment(NnErrorHandlingContext.self) private var context
     
     let item: Item?
     let initial: Bool

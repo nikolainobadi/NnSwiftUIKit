@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A SwiftUI view that represents a button performing an asynchronous action with error handling.
 public struct AsyncTryButton<Label: View>: View {
-    @EnvironmentObject private var context: NnErrorHandlingContext
+    @Environment(NnErrorHandlingContext.self) private var context
     
     let role: ButtonRole?
     let label: () -> Label
