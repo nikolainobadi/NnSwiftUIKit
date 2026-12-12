@@ -3,73 +3,134 @@ import Testing
 
 @MainActor
 struct NnErrorHandlingContextTests {
-    @Test("A thrown error sets currentAlert and showingAlert")
-    func thrownErrorShowsAlert() async {
-        let sut = NnErrorHandlingContext()
+    @Test
+    func `A thrown error sets currentAlert`() async throws {
+        let sut = makeSUT()
 
         sut.performAction(hideLoadingIndicator: false) { throw PlainError() }
-        await waitUntil { sut.currentAlert != nil && !sut.isLoading }
+        try #require(await waitUntil { sut.currentAlert != nil && !sut.isLoading })
 
         #expect(sut.currentAlert != nil)
+    }
+
+    @Test
+    func `A thrown error sets showingAlert`() async throws {
+        let sut = makeSUT()
+
+        sut.performAction(hideLoadingIndicator: false) { throw PlainError() }
+        try #require(await waitUntil { sut.currentAlert != nil && !sut.isLoading })
+
         #expect(sut.showingAlert)
     }
 
-    @Test("A thrown NnDisplayableError supplies the alert title and message")
-    func displayableErrorSuppliesText() async {
-        let sut = NnErrorHandlingContext()
+    @Test
+    func `A thrown NnDisplayableError supplies the alert title and message`() async throws {
+        let sut = makeSUT()
 
         sut.performAction(hideLoadingIndicator: false) { throw DisplayableError() }
-        await waitUntil { sut.currentAlert != nil && !sut.isLoading }
+        try #require(await waitUntil { sut.currentAlert != nil && !sut.isLoading })
 
         #expect(sut.alertTitle == DisplayableError.expectedTitle)
         #expect(sut.alertMessage == DisplayableError.expectedMessage)
     }
 
-    @Test("dismissAlert clears currentAlert and showingAlert")
-    func dismissAlertClearsAlert() async {
-        let sut = NnErrorHandlingContext()
+    @Test
+    func `A successful action runs`() async throws {
+        let sut = makeSUT()
+        var didRun = false
+
+        sut.performAction(hideLoadingIndicator: false) { didRun = true }
+        try #require(await waitUntil { didRun && !sut.isLoading })
+
+        #expect(didRun)
+    }
+
+    @Test
+    func `A successful action leaves currentAlert nil`() async throws {
+        let sut = makeSUT()
+        var didRun = false
+
+        sut.performAction(hideLoadingIndicator: false) { didRun = true }
+        try #require(await waitUntil { didRun && !sut.isLoading })
+
+        #expect(sut.currentAlert == nil)
+    }
+
+    @Test
+    func `A successful action leaves showingAlert false`() async throws {
+        let sut = makeSUT()
+        var didRun = false
+
+        sut.performAction(hideLoadingIndicator: false) { didRun = true }
+        try #require(await waitUntil { didRun && !sut.isLoading })
+
+        #expect(!sut.showingAlert)
+    }
+}
+
+
+// MARK: - Dismissing the Alert
+extension NnErrorHandlingContextTests {
+    @Test
+    func `Dismissing the alert hides it`() async throws {
+        let sut = makeSUT()
 
         sut.performAction(hideLoadingIndicator: false) { throw PlainError() }
-        await waitUntil { sut.currentAlert != nil && !sut.isLoading }
+        try #require(await waitUntil { sut.currentAlert != nil && !sut.isLoading })
         sut.dismissAlert()
 
         #expect(sut.currentAlert == nil)
         #expect(!sut.showingAlert)
     }
 
-    @Test("After dismissAlert, the alert title and message fall back to defaults")
-    func dismissAlertRestoresDefaultText() async {
-        let sut = NnErrorHandlingContext()
+    @Test
+    func `Dismissing the alert restores the default title and message`() async throws {
+        let sut = makeSUT()
 
         sut.performAction(hideLoadingIndicator: false) { throw DisplayableError() }
-        await waitUntil { sut.currentAlert != nil && !sut.isLoading }
+        try #require(await waitUntil { sut.currentAlert != nil && !sut.isLoading })
         sut.dismissAlert()
 
         #expect(sut.alertTitle == "Error")
         #expect(sut.alertMessage == "Something went wrong.")
     }
+}
 
-    @Test("isLoading is true during the action and false after it")
-    func loadingIndicatorWrapsAction() async {
-        let sut = NnErrorHandlingContext()
+
+// MARK: - Loading Indicator
+extension NnErrorHandlingContextTests {
+    @Test
+    func `The loading indicator shows while the action runs`() async throws {
+        let sut = makeSUT()
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        defer { release.finish() }
+
+        sut.performAction(hideLoadingIndicator: false) {
+            for await _ in gate { break }
+        }
+        try #require(await waitUntil { sut.isLoading })
+
+        #expect(sut.isLoading)
+    }
+
+    @Test
+    func `The loading indicator hides once the action finishes`() async throws {
+        let sut = makeSUT()
         let (gate, release) = AsyncStream<Void>.makeStream()
 
         sut.performAction(hideLoadingIndicator: false) {
             for await _ in gate { break }
         }
-        await waitUntil { sut.isLoading }
-
-        #expect(sut.isLoading)
-
+        try #require(await waitUntil { sut.isLoading })
         release.yield()
-        await waitUntil { !sut.isLoading }
+        try #require(await waitUntil { !sut.isLoading })
 
         #expect(!sut.isLoading)
     }
 
-    @Test("hideLoadingIndicator keeps isLoading false")
-    func hiddenLoadingIndicatorStaysFalse() async {
-        let sut = NnErrorHandlingContext()
+    @Test
+    func `A hidden loading indicator never shows during the action`() async {
+        let sut = makeSUT()
         let (gate, release) = AsyncStream<Void>.makeStream()
         let (started, markStarted) = AsyncStream<Void>.makeStream()
         let (finished, markFinished) = AsyncStream<Void>.makeStream()
@@ -89,44 +150,44 @@ struct NnErrorHandlingContextTests {
 
         #expect(!sut.isLoading)
     }
-
-    @Test("A successful action leaves currentAlert nil")
-    func successfulActionShowsNoAlert() async {
-        let sut = NnErrorHandlingContext()
-        var didRun = false
-
-        sut.performAction(hideLoadingIndicator: false) { didRun = true }
-        await waitUntil { didRun && !sut.isLoading }
-
-        #expect(didRun)
-        #expect(sut.currentAlert == nil)
-        #expect(!sut.showingAlert)
-    }
 }
 
 
 // MARK: - Helpers
 private extension NnErrorHandlingContextTests {
     /// Yields to the main actor until `condition` holds, so the context's unstructured `Task` can finish.
-    func waitUntil(maxYields: Int = 1_000, _ condition: () -> Bool) async {
+    /// - Returns: `true` if `condition` held within `maxYields` yields, otherwise `false`.
+    func waitUntil(maxYields: Int = 1_000, _ condition: () -> Bool) async -> Bool {
         for _ in 0..<maxYields {
             if condition() {
-                return
+                return true
             }
 
             await Task.yield()
         }
 
-        Issue.record("Condition was not met after \(maxYields) yields")
+        return false
     }
 }
 
-private struct PlainError: Error { }
 
-private struct DisplayableError: NnDisplayableError {
-    static let expectedTitle = "Custom Title"
-    static let expectedMessage = "Custom message"
+// MARK: - Test Doubles
+private extension NnErrorHandlingContextTests {
+    struct PlainError: Error { }
 
-    var title: String { Self.expectedTitle }
-    var message: String { Self.expectedMessage }
+    struct DisplayableError: NnDisplayableError {
+        static let expectedTitle = "Custom Title"
+        static let expectedMessage = "Custom message"
+
+        var title: String { Self.expectedTitle }
+        var message: String { Self.expectedMessage }
+    }
+}
+
+
+// MARK: - SUT
+private extension NnErrorHandlingContextTests {
+    func makeSUT() -> NnErrorHandlingContext {
+        return NnErrorHandlingContext()
+    }
 }
