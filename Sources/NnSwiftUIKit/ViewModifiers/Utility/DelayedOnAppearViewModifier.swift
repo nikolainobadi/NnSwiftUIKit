@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct DelayedOnAppearViewModifier: ViewModifier {
-    @EnvironmentObject private var context: NnErrorHandlingContext
+    @Environment(NnErrorHandlingContext.self) private var context
     
     let seconds: Double
     let hideLoadingIndicator: Bool

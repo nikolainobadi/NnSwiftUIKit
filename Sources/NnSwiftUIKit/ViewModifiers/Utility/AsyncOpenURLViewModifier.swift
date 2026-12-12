@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AsyncOpenURLViewModifier: ViewModifier {
-    @EnvironmentObject private var context: NnErrorHandlingContext
+    @Environment(NnErrorHandlingContext.self) private var context
     
     let hideLoadingIndicator: Bool
     let asyncAction: (URL) async throws -> Void

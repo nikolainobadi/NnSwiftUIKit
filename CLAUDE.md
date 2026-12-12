@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-NnSwiftUIKit is a Swift Package offering reusable SwiftUI components, view modifiers, and utilities for iOS (17+) and macOS (13+). The package focuses on error handling, async operations, custom alerts, and UI utilities.
+NnSwiftUIKit is a Swift Package offering reusable SwiftUI components, view modifiers, and utilities for iOS (17+), macOS (27+), and watchOS (10+). The package focuses on error handling, async operations, custom alerts, and UI utilities.
 
 ## Building and Testing
 
@@ -32,13 +32,14 @@ open .swiftpm/xcode/package.xcworkspace
 The error handling architecture is built around three interconnected components:
 
 1. **NnErrorHandlingContext** (`Sources/NnSwiftUIKit/ErrorHandling/NnErrorHandlingContext.swift`)
-   - `@MainActor` observable object managing global error/loading state
-   - Published properties: `isLoading`, `showingAlert`, `currentAlert`
+   - `@MainActor` `@Observable` class managing global error/loading state
+   - Stored properties: `isLoading`, `currentAlert`; `showingAlert` is computed from `currentAlert`
+   - `dismissAlert()` clears `currentAlert` (called by the alert binding when the user dismisses it)
    - Core method: `performAction(hideLoadingIndicator:action:)` wraps async throwing actions
    - Automatically converts thrown errors into `NnErrorAlert` instances
 
 2. **AsyncTryButton** (`Sources/NnSwiftUIKit/ErrorHandling/AsyncTryButton.swift`)
-   - SwiftUI button that expects `@EnvironmentObject` of type `NnErrorHandlingContext`
+   - SwiftUI button that reads `NnErrorHandlingContext` via `@Environment(NnErrorHandlingContext.self)`
    - Delegates error handling and loading states to the context
    - Supports `hideLoadingIndicator` parameter to suppress spinner
 
@@ -168,7 +169,7 @@ Standard pattern for creating reusable view modifiers:
 ### Async Error Handling
 When creating async action modifiers:
 - Accept `hideLoadingIndicator: Bool = false` parameter
-- Use `@EnvironmentObject` to access `NnErrorHandlingContext` when applicable
+- Use `@Environment(NnErrorHandlingContext.self)` to access `NnErrorHandlingContext` when applicable
 - Let context handle error presentation via `performAction`
 
 ### Accessibility Support

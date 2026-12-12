@@ -29,12 +29,15 @@ enum MyError: NnDisplayableError {
 
 ## Class: NnErrorHandlingContext
 
-`@MainActor` observable object that manages global error and loading state. Created automatically by `.withNnErrorHandling()`. All async action modifiers and `AsyncTryButton` delegate to this context's `performAction` method.
+`@MainActor` `@Observable` class that manages global error and loading state. Created automatically by `.withNnErrorHandling()`. All async action modifiers and `AsyncTryButton` delegate to this context's `performAction` method.
 
 ```swift
 @MainActor
-public final class NnErrorHandlingContext: ObservableObject
+@Observable
+public final class NnErrorHandlingContext
 ```
+
+The alert is shown while `currentAlert` is non-nil (`showingAlert` is computed from it). Dismissing the alert clears `currentAlert`, so no stale alert remains in the context.
 
 ### Methods
 
@@ -46,8 +49,9 @@ public final class NnErrorHandlingContext: ObservableObject
 
 1. Sets `isLoading = true` (unless `hideLoadingIndicator` is true)
 2. Spawns a `Task` on `@MainActor`, awaits the action
-3. On throw: creates `NnErrorAlert` from the error -> sets `showingAlert = true`
+3. On throw: creates `NnErrorAlert` from the error and stores it in `currentAlert`, which presents the alert
 4. Always sets `isLoading = false` after completion, regardless of success/failure
+5. When the user dismisses the alert, `currentAlert` is cleared
 
 If the thrown error conforms to `NnDisplayableError`, the alert uses `error.title` and `error.message`. Otherwise falls back to `"Error"` / `error.localizedDescription`.
 
@@ -57,6 +61,18 @@ If the thrown error conforms to `NnDisplayableError`, the alert uses `error.titl
 // Applied at app/screen root — injects context into environment
 ContentView()
     .withNnErrorHandling(accentColor: .blue, alertButtonText: "Okay")
+```
+
+### Migration from 4.x
+
+`NnErrorHandlingContext` is no longer an `ObservableObject`. Code that reads it directly must switch from `@EnvironmentObject` to the Observation environment:
+
+```swift
+// Before (4.x)
+@EnvironmentObject private var context: NnErrorHandlingContext
+
+// After
+@Environment(NnErrorHandlingContext.self) private var context
 ```
 
 ---
@@ -435,8 +451,8 @@ func sheetWithErrorHandling<Item: Identifiable, Sheet: View>(
 
 ```
 .withNnErrorHandling()
-  +-- NnErrorHandlingContextModifier (@StateObject context)
-       +-- .environmentObject(context)
+  +-- NnErrorHandlingContextModifier (@State context)
+       +-- .environment(context)
             |-- AsyncTryButton -> context.performAction(...)
             |-- .tappable() -> context.performAction(...)
             |-- .throwingTask() -> context.performAction(...)

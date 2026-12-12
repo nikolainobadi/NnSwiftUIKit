@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AsyncTryTapGestureViewModifier: ViewModifier {
-    @EnvironmentObject private var context: NnErrorHandlingContext
+    @Environment(NnErrorHandlingContext.self) private var context
 
     let count: Int
     let hideLoadingIndicator: Bool

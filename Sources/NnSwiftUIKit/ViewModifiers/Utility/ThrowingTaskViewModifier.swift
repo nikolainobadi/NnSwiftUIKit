@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ThrowingTaskViewModifier: ViewModifier {
     @State private var didPerformTask = false
-    @EnvironmentObject private var context: NnErrorHandlingContext
+    @Environment(NnErrorHandlingContext.self) private var context
     
     let onlyPerformOnce: Bool
     let hideLoadingIndicator: Bool
