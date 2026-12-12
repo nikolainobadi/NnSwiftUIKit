@@ -2,10 +2,10 @@
 # NnSwiftUIKit
 
 ![Swift](https://badgen.net/badge/swift/6.0%2B/purple)
-![Platform](https://badgen.net/badge/platform/iOS%2026+%20%7C%20macOS%2027+%20%7C%20watchOS%2026+/blue)
+![Platform](https://badgen.net/badge/platform/iOS%2017+%20%7C%20macOS%2027+%20%7C%20watchOS%2010+/blue)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-NnSwiftUIKit is a comprehensive Swift package offering reusable SwiftUI components, view modifiers, and utilities for iOS (26+), macOS (27+), and watchOS (26+). The package focuses on error handling, async operations, custom alerts, font customization, and UI utilities designed to enhance your SwiftUI development experience.
+NnSwiftUIKit is a comprehensive Swift package offering reusable SwiftUI components, view modifiers, and utilities for iOS (17+), macOS (27+), and watchOS (10+). The package focuses on error handling, async operations, custom alerts, font customization, and UI utilities designed to enhance your SwiftUI development experience.
 
 ## Table of Contents
 

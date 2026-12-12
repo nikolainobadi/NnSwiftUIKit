@@ -6,9 +6,9 @@ import PackageDescription
 let package = Package(
     name: "NnSwiftUIKit",
     platforms: [
-        .iOS(.v26),
+        .iOS(.v17),
         .macOS(.v27),
-        .watchOS(.v26)
+        .watchOS(.v10)
     ],
     products: [
         .library(
