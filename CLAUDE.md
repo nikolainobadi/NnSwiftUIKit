@@ -202,8 +202,8 @@ the real version marker and must be updated in the marketplace manifest for each
 
 ## Releasing
 
-The skill is published through the **`nn-swift-skills`** marketplace
-(`nikolainobadi/nn-swift-skills`), whose entry uses a `git-subdir` source pinned to a **release
+The skill is published through the **`nn-skills-marketplace`** marketplace
+(`nikolainobadi/nn-skills-marketplace`), whose entry uses a `git-subdir` source pinned to a **release
 tag** of this repo.
 
 Because it is pinned, **doc changes ship on release, not on merge.** Merging a correction to
