@@ -15,7 +15,8 @@ public extension View {
     /// Sets a custom font size provider for the view hierarchy.
     ///
     /// This allows you to customize how font sizes are calculated for different text styles.
-    /// The default provider uses percentage-based calculations relative to screen height.
+    /// The default provider scales with screen size on iOS and uses fixed point sizes
+    /// per text style on macOS and watchOS.
     ///
     /// - Parameter provider: A type conforming to `FontSizeProvider` that calculates font sizes.
     ///

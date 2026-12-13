@@ -66,7 +66,7 @@ The font system provides flexible, protocol-based font sizing with environment-l
    - Protocol defining font size calculation logic based on screen dimensions
    - `makeFont(_:fontName:screenSize:)` creates fonts with proper sizing
    - `makeFontSize(_:screenSize:)` calculates appropriate size for text styles
-   - `DefaultFontSizeProvider` uses percentage-based calculations relative to screen height
+   - `DefaultFontSizeProvider` uses a percentage of the larger screen dimension on iOS (screen height with `useLegacyScaling`), and fixed point sizes per style on macOS and watchOS
 
 2. **FontConfiguration** (`Sources/NnSwiftUIKit/Environment/FontConfiguration.swift`)
    - Configurable defaults for text color and font names

@@ -36,7 +36,7 @@ ContentView()
 
 ## Struct: DefaultFontSizeProvider
 
-Default implementation of `FontSizeProvider` using percentage-based calculations relative to screen dimensions.
+Default implementation of `FontSizeProvider`. On iOS, sizes are a percentage of the screen dimensions. On macOS and watchOS, each text style has a fixed point size.
 
 ```swift
 public struct DefaultFontSizeProvider: FontSizeProvider {
@@ -51,8 +51,25 @@ public struct DefaultFontSizeProvider: FontSizeProvider {
 |----------|-----------------|-------|
 | iOS (`useLegacyScaling: false`) | `max(width, height)` | Larger dimension drives sizing regardless of orientation |
 | iOS (`useLegacyScaling: true`) | `screenSize.height` | Legacy behavior |
-| macOS | Fixed base `17` | Screen size is ignored entirely |
-| watchOS | Fixed pixel values per style | No calculation, returns hard-coded sizes |
+| macOS | Fixed point sizes per style (standard macOS sizes) | Screen size and `useLegacyScaling` are ignored |
+| watchOS | Fixed point sizes per style | Screen size and `useLegacyScaling` are ignored |
+
+### Fixed Sizes (macOS and watchOS)
+
+| Style | macOS | watchOS |
+|-------|-------|---------|
+| `.largeTitle` | 26 | 28 |
+| `.title` | 22 | 24 |
+| `.title2` | 17 | 22 |
+| `.title3` | 15 | 20 |
+| `.headline` | 13 | 18 |
+| `.body` | 13 | 15 |
+| `.callout` | 12 | 14 |
+| `.subheadline` | 11 | 16 |
+| `.footnote` | 10 | 13 |
+| `.caption` | 10 | 12 |
+| `.caption2` | 10 | 11 |
+| Any other style | 13 | 15 |
 
 ### Usage Example
 
@@ -370,7 +387,7 @@ func getHeightPercent(_ percent: CGFloat) -> CGFloat   // screenHeight * (percen
 
 - **Set font environment at the root** — Apply `.fontConfiguration()` and `.fontSizeProvider()` once near the app root. All `.withFont()` calls inherit from environment.
 - **Use `isDetail: true` for secondary text** — Maps to `detailFontName` in `FontConfiguration`, providing visual hierarchy without hardcoding font names.
-- **`DefaultFontSizeProvider` ignores screen size on macOS** — Uses a fixed base of `17` regardless of screen dimensions. Provide a custom `FontSizeProvider` if you need screen-relative sizing on macOS.
+- **`DefaultFontSizeProvider` ignores screen size on macOS** — Each text style returns a fixed point size regardless of window or screen dimensions. Provide a custom `FontSizeProvider` if you need screen-relative sizing on macOS.
 - **`.unfold` with `.removesSpace` causes view identity changes** — Siblings will reflow when the view collapses. Use `.occupiesSpace` to maintain stable layout.
 - **`.asRowItem()` makes entire area tappable** — Due to `.contentShape(.rect)`, even transparent areas respond to taps. This is intentional for row-style layouts.
 - **Gradient modifiers ignore safe areas** — `.linearGradientBackground()` applies `.ignoresSafeArea()`. The gradient extends under status bar and home indicator.
