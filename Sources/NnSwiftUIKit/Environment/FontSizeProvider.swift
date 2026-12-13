@@ -3,7 +3,8 @@ import SwiftUI
 /// A protocol that provides font sizing logic based on screen dimensions.
 ///
 /// Conforming types can implement custom font size calculations for different text styles
-/// and screen sizes. The default implementation uses percentage-based calculations.
+/// and screen sizes. `DefaultFontSizeProvider` scales with screen size on iOS and uses
+/// fixed point sizes per style on macOS and watchOS.
 public protocol FontSizeProvider: Sendable {
     /// Creates a custom font with the specified style and font name.
     /// - Parameters:
@@ -29,10 +30,14 @@ public extension FontSizeProvider {
 }
 
 // MARK: - Default Provider
-/// Default implementation of `FontSizeProvider` using percentage-based calculations.
+/// Default implementation of `FontSizeProvider`.
 ///
-/// This provider calculates font sizes as a percentage of the screen height,
-/// providing consistent scaling across different device sizes.
+/// Sizing depends on the platform:
+/// - iOS: a percentage of the larger screen dimension, or of the screen height when
+///   `useLegacyScaling` is `true`, so text scales across device sizes.
+/// - macOS: fixed point sizes per text style, matching the standard macOS sizes.
+///   `screenSize` and `useLegacyScaling` are ignored.
+/// - watchOS: fixed point sizes per text style. `screenSize` and `useLegacyScaling` are ignored.
 public struct DefaultFontSizeProvider: FontSizeProvider {
     public let useLegacyScaling: Bool
 
@@ -42,6 +47,22 @@ public struct DefaultFontSizeProvider: FontSizeProvider {
 
     public func makeFontSize(_ style: Font.TextStyle, screenSize: CGSize) -> CGFloat {
         #if os(watchOS)
+        return Self.watchSize(for: style)
+        #elseif os(macOS)
+        return Self.macSize(for: style)
+        #else
+        let base = useLegacyScaling ? screenSize.height : max(screenSize.width, screenSize.height)
+
+        return base * (Self.screenPercent(for: style) * 0.01)
+        #endif
+    }
+}
+
+
+// MARK: - Size Tables
+private extension DefaultFontSizeProvider {
+    #if os(watchOS)
+    static func watchSize(for style: Font.TextStyle) -> CGFloat {
         switch style {
         case .largeTitle:
             return 28
@@ -68,49 +89,64 @@ public struct DefaultFontSizeProvider: FontSizeProvider {
         default:
             return 15
         }
-        #endif
-
-        let percent: CGFloat
-
+    }
+    #elseif os(macOS)
+    static func macSize(for style: Font.TextStyle) -> CGFloat {
         switch style {
         case .largeTitle:
-            percent = 6.8
+            return 26
         case .title:
-            percent = 5.8
+            return 22
         case .title2:
-            percent = 4.7
+            return 17
         case .title3:
-            percent = 4.1
+            return 15
         case .headline:
-            percent = 3.6
-        case .subheadline:
-            percent = 3.1
+            return 13
         case .body:
-            percent = 2.6
+            return 13
         case .callout:
-            percent = 2.35
+            return 12
+        case .subheadline:
+            return 11
         case .footnote:
-            percent = 2.05
+            return 10
         case .caption:
-            percent = 1.85
+            return 10
         case .caption2:
-            percent = 1.65
+            return 10
         default:
-            percent = 2.6
+            return 13
         }
-
-        let base: CGFloat
-
-        #if os(macOS)
-        base = 17
-        #else
-        if useLegacyScaling {
-            base = screenSize.height
-        } else {
-            base = max(screenSize.width, screenSize.height)
-        }
-        #endif
-
-        return base * (percent * 0.01)
     }
+    #else
+    static func screenPercent(for style: Font.TextStyle) -> CGFloat {
+        switch style {
+        case .largeTitle:
+            return 6.8
+        case .title:
+            return 5.8
+        case .title2:
+            return 4.7
+        case .title3:
+            return 4.1
+        case .headline:
+            return 3.6
+        case .subheadline:
+            return 3.1
+        case .body:
+            return 2.6
+        case .callout:
+            return 2.35
+        case .footnote:
+            return 2.05
+        case .caption:
+            return 1.85
+        case .caption2:
+            return 1.65
+        default:
+            return 2.6
+        }
+    }
+    #endif
 }
