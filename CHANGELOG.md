@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.1] - 2026-12-13
+
 ### Fixed
 - On macOS, text sized by `DefaultFontSizeProvider` now uses the standard macOS point sizes (for example, 13pt for `.body`) instead of rendering at less than 1pt.
 

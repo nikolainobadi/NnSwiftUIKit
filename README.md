@@ -32,7 +32,7 @@ NnSwiftUIKit is a comprehensive Swift package offering reusable SwiftUI componen
 
 - **Font Customization System**:
   - **NnTextLayout Enum**: Unified text layout control (unlimited, multiline with auto-sizing, or single-line auto-size).
-  - **FontSizeProvider Protocol**: Define custom font sizing logic based on screen dimensions, with watchOS-specific optimizations.
+  - **FontSizeProvider Protocol**: Define custom font sizing logic. `DefaultFontSizeProvider` scales with screen dimensions on iOS and uses fixed point sizes per text style on macOS and watchOS. On macOS, `.body` uses 13 points.
   - **FontConfiguration**: Set app-wide defaults for text colors and font names via environment.
   - **Flexible Font Modifiers**: Apply fonts with style-based or explicit sizing, with per-use overrides.
   - **Auto-sizing Support**: Automatic text scaling with configurable line limits and minimum scale factors via `NnTextLayout`.
@@ -63,7 +63,7 @@ NnSwiftUIKit is a comprehensive Swift package offering reusable SwiftUI componen
 To integrate `NnSwiftUIKit` into your project, add it to your dependencies in your `Package.swift` file:
 
 ```swift
-.package(url: "https://github.com/nikolainobadi/NnSwiftUIKit.git", from: "5.0.0")
+.package(url: "https://github.com/nikolainobadi/NnSwiftUIKit.git", from: "5.0.1")
 ```
 
 ## Usage

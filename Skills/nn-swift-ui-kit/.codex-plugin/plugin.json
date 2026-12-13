@@ -1,0 +1,13 @@
+{
+  "author" : {
+    "name" : "Nikolai Nobadi"
+  },
+  "description" : "NnSwiftUIKit Swift API reference — reusable SwiftUI components, error handling, font system, and view modifiers for iOS/macOS/watchOS.",
+  "interface" : {
+    "category" : "Productivity",
+    "displayName" : "nn-swift-ui-kit"
+  },
+  "name" : "nn-swift-ui-kit",
+  "skills" : "./skills/",
+  "version" : "5.0.1"
+}

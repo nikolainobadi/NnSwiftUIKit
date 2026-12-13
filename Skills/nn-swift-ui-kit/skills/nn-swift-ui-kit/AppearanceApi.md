@@ -6,7 +6,7 @@ Font customization system, styling modifiers, gradient backgrounds, and visual t
 
 ## Protocol: FontSizeProvider
 
-Protocol defining font size calculation logic based on screen dimensions. Injected via environment.
+Protocol for choosing font sizes by text style, with screen dimensions available for providers that scale with the screen. Inject a custom provider with `.fontSizeProvider(_:)`.
 
 ```swift
 public protocol FontSizeProvider: Sendable {
@@ -73,10 +73,13 @@ public struct DefaultFontSizeProvider: FontSizeProvider {
 
 ### Usage Example
 
+With the default environment, `.withFont(.body)` uses a 13-point base size on macOS.
+
 ```swift
-ContentView()
-    .fontSizeProvider(DefaultFontSizeProvider()) // default, uses max dimension
-    .fontSizeProvider(DefaultFontSizeProvider(useLegacyScaling: true)) // legacy
+import SwiftUI
+import NnSwiftUIKit
+
+Text("Body text").withFont(.body)
 ```
 
 ---
@@ -212,7 +215,7 @@ Access via `@Environment(\.isPreview) var isPreview`.
 
 ### `.withFont(_:isDetail:textColor:layout:)`
 
-Applies a dynamic font using environment `FontSizeProvider` and `FontConfiguration`. Font name selected by `isDetail` parameter: `true` -> `detailFontName`, `false` -> `nonDetailFontName`.
+Applies a custom font using the environment’s `FontSizeProvider` for sizing. Set `isDetail` to `true` to use `FontConfiguration.detailFontName`. The default uses `FontConfiguration.nonDetailFontName`.
 
 ```swift
 func withFont(

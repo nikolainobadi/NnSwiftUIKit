@@ -8,7 +8,7 @@ user-invocable: true
 
 Reusable SwiftUI components, view modifiers, and utilities for error handling, async operations, custom alerts, font customization, and UI utilities.
 
-**Dependency:** `https://github.com/nikolainobadi/NnSwiftUIKit.git` from `5.0.0`
+**Dependency:** `https://github.com/nikolainobadi/NnSwiftUIKit.git` from `5.0.1`
 **Platforms:** iOS 17+ | macOS 27+ | watchOS 10+ | **Swift:** 6.4
 
 This skill lives in the package repo it documents (`Skills/nn-swift-ui-kit/`), so the API and its
@@ -25,7 +25,7 @@ reference change in the same PR. Source of truth is `Sources/NnSwiftUIKit/`.
 ## Quick Reference
 
 - **Error handling entry point**: Apply `.withNnErrorHandling()` at root, then use `AsyncTryButton` or async modifiers anywhere — errors auto-surface as alerts
-- **Font system**: Set `.fontConfiguration()` and `.fontSizeProvider()` at root, then use `.withFont()` on text — supports dynamic sizing by screen dimensions
+- **Font system** — Use `.withFont()` on text. The default provider scales with screen size on iOS and uses fixed point sizes per text style on macOS and watchOS. Set `.fontConfiguration()` or `.fontSizeProvider()` at the root to customize appearance or sizing.
 - **Async action modifiers**: `.throwingTask()`, `.tappable()`, `.delayedOnAppear()`, `.asyncOnSubmit()`, `.asyncHandleURL()`, `.asyncTapGesture()` all delegate to `NnErrorHandlingContext`
 - **Alert modifiers**: `.singleFieldAlert()`, `.doubleFieldAlert()`, `.asyncAlert()` provide async alert flows with `AccessibleItemInfo` for button labels
 - **Navigation**: `.withNavBarButton()`, `.withNavBarDismissButton()`, `.withDiscardChangesNavBarDismissButton()` compose a nav bar button chain

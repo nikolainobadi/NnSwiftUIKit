@@ -8,7 +8,11 @@ NnSwiftUIKit is a Swift Package offering reusable SwiftUI components, view modif
 
 ## Testing
 
+For pull requests targeting `main`, `.github/workflows/ci.yml` runs `swift test` on macOS and builds the `NnSwiftUIKit` scheme separately for the iOS and watchOS simulators.
+
 `Tests/NnSwiftUIKitTests/NnErrorHandlingContextTests.swift` runs on `@MainActor`. Because `performAction` starts a `Task` and returns immediately, the tests use `waitUntil` to observe state changes and `AsyncStream` to hold actions open while checking the loading indicator.
+
+`Tests/NnSwiftUIKitTests/DefaultFontSizeProviderTests.swift` compiles only on macOS. It checks that `DefaultFontSizeProvider` uses fixed point sizes per text style regardless of screen size or `useLegacyScaling`, and that custom fonts use those sizes.
 
 ## Conventions
 
