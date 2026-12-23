@@ -175,6 +175,52 @@ MyView()
     )
 ```
 
+#### Confirmation Prompt
+Pass the buttons as values, so you can build them conditionally. `isPresented` is a plain `Bool`, and every way of dismissing the dialog (Escape, clicking away, or the cancel button) runs the cancel action. A button with `isDefault: true` takes the Return key.
+```swift
+@State private var pendingFile: FileItem?
+
+MyView()
+    .confirmationPrompt(
+        "Delete this file?",
+        message: "This can't be undone.",
+        isPresented: pendingFile != nil,
+        choices: [
+            ConfirmationChoice(title: "Move to Trash", role: .destructive, isDefault: true) {
+                // Trash the file
+                pendingFile = nil
+            }
+        ],
+        cancel: ConfirmationCancel(title: "Keep", isDefault: false) {
+            pendingFile = nil
+        }
+    )
+```
+
+#### Alert Prompt
+An alert with one text field. You own the text binding, so you can fill the field in before the alert appears, for example a rename that opens on the current name. Presentation works like `confirmationPrompt`: `isPresented` is a plain `Bool`, and every dismissal runs the cancel action.
+```swift
+@State private var renamingFile: FileItem?
+@State private var renameText = ""
+
+MyView()
+    .alertPrompt(
+        "Rename File",
+        message: "Enter a new name.",
+        isPresented: renamingFile != nil,
+        field: AlertField(placeholder: "File name", text: $renameText),
+        confirm: ConfirmationChoice(title: "Rename", role: nil, isDefault: true) {
+            // Rename using renameText
+            renamingFile = nil
+        },
+        cancel: ConfirmationCancel(title: "Cancel", isDefault: false) {
+            renamingFile = nil
+        }
+    )
+
+// Set renameText = file.name before setting renamingFile = file
+```
+
 ### Custom View Modifiers
 #### Apply Gradient Background
 ```swift

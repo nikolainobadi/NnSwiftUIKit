@@ -256,6 +256,125 @@ Presents an alert from an `Error?` binding. Uses `.constant(error != nil)` for p
 func showingError(error: Binding<Error?>) -> some View
 ```
 
+### `.confirmationPrompt(_:message:isPresented:choices:cancel:)`
+
+A titled confirmation dialog (`.confirmationDialog` with `titleVisibility: .visible`) whose buttons are passed as values, so a caller can build them conditionally without repeating the dialog scaffolding. Not async, and not routed through `NnErrorHandlingContext`.
+
+```swift
+func confirmationPrompt(
+    _ title: String,
+    message: String,
+    isPresented: Bool,
+    choices: [ConfirmationChoice],
+    cancel: ConfirmationCancel
+) -> some View
+```
+
+- `title`: always shown. `message`: shown below the title.
+- `choices`: action buttons, shown in order.
+- `cancel`: the single `.cancel`-role button.
+
+**`isPresented` is a plain `Bool`, not a `Binding`.** Derive it from the state that triggers the prompt (e.g. `pendingFile != nil`). Every dismissal (Escape, clicking away, or the cancel button) runs `cancel.action`, so that action must clear the triggering state. Choice actions must clear it too, or the dialog will reappear.
+
+**Return key:** unlike the modifiers above (and like `.alertPrompt` below), no button is the default automatically. A choice or the cancel button with `isDefault: true` gets `.keyboardShortcut(.defaultAction)`. Mark at most one. The shortcut is compiled out on watchOS.
+
+```swift
+@State private var pendingFile: FileItem?
+
+MyView()
+    .confirmationPrompt(
+        "Delete \(pendingFile?.name ?? "")?",
+        message: "This can't be undone.",
+        isPresented: pendingFile != nil,
+        choices: [
+            ConfirmationChoice(title: "Move to Trash", role: .destructive, isDefault: true) {
+                trash(pendingFile); pendingFile = nil
+            },
+            ConfirmationChoice(title: "Delete Permanently", role: .destructive, isDefault: false) {
+                delete(pendingFile); pendingFile = nil
+            }
+        ],
+        cancel: ConfirmationCancel(title: "Keep", isDefault: false) { pendingFile = nil }
+    )
+```
+
+### Struct: ConfirmationChoice
+
+One action button in a `confirmationPrompt`, or the confirm button in an `alertPrompt`. `isDefault` binds Return to it, e.g. to preselect the choice matching a saved preference.
+
+```swift
+public struct ConfirmationChoice {
+    public init(title: String, role: ButtonRole?, isDefault: Bool, action: @escaping () -> Void)
+}
+```
+
+### Struct: ConfirmationCancel
+
+The dismissing button in a `confirmationPrompt` or `alertPrompt`. It has no `role` parameter: the modifier always applies `.cancel`, since SwiftUI needs exactly one cancel button for Escape to dismiss. Its `action` also runs on every other dismissal.
+
+```swift
+public struct ConfirmationCancel {
+    public init(title: String, isDefault: Bool, action: @escaping () -> Void)
+}
+```
+
+### `.alertPrompt(_:message:isPresented:field:confirm:cancel:)`
+
+A titled alert with one text field, a confirm button, and a cancel button. Not async, and not routed through `NnErrorHandlingContext`.
+
+```swift
+func alertPrompt(
+    _ title: String,
+    message: String,
+    isPresented: Bool,
+    field: AlertField,
+    confirm: ConfirmationChoice,
+    cancel: ConfirmationCancel
+) -> some View
+```
+
+**How it differs from `.singleFieldAlert`:**
+- The caller owns the text binding (through `AlertField`), so the field can be filled in before the alert appears, e.g. a rename that opens on the current name. `.singleFieldAlert` keeps its own field state and always opens empty.
+- The confirm action is synchronous and reads the caller's binding. Nothing is passed to it.
+- `confirm.role` is the caller's choice (often `nil`). It is not forced to `.destructive`.
+
+**`isPresented` is a plain `Bool`**, with the same contract as `confirmationPrompt`: every dismissal runs `cancel.action`, so both the confirm and cancel actions must clear the triggering state.
+
+**Return key:** same as `confirmationPrompt`. Only a button with `isDefault: true` gets `.keyboardShortcut(.defaultAction)`, and the shortcut is compiled out on watchOS.
+
+```swift
+@State private var renamingFile: FileItem?
+@State private var renameText = ""
+
+MyView()
+    .alertPrompt(
+        "Rename File",
+        message: "Enter a new name.",
+        isPresented: renamingFile != nil,
+        field: AlertField(placeholder: "File name", text: $renameText),
+        confirm: ConfirmationChoice(title: "Rename", role: nil, isDefault: true) {
+            rename(renamingFile, to: renameText); renamingFile = nil
+        },
+        cancel: ConfirmationCancel(title: "Cancel", isDefault: false) { renamingFile = nil }
+    )
+
+// Seed the field before presenting:
+func beginRename(_ file: FileItem) {
+    renameText = file.name
+    renamingFile = file
+}
+```
+
+### Struct: AlertField
+
+The text field in an `alertPrompt`. The binding stays with the caller, so the field can be filled in before the alert is presented and read after the user confirms.
+
+```swift
+public struct AlertField {
+    public init(placeholder: String, text: Binding<String>)
+}
+```
+
 ---
 
 ## Async Action Modifiers
