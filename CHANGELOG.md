@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - On macOS, `.onCloseButton(perform:)` runs an action instead of closing the window when its close button is clicked or ⌘W is pressed.
+- On macOS, `QuitController` can ask the user to confirm before the app quits. The app decides when to ask and supplies the alert's text with `QuitConfirmation`, and `QuitTrigger` tells it whether the quit came from `quitFromCloseButton()`.
 
 ## [5.0.1] - 2026-12-13
 
