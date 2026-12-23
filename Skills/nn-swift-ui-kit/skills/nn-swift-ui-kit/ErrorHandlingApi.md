@@ -256,6 +256,68 @@ Presents an alert from an `Error?` binding. Uses `.constant(error != nil)` for p
 func showingError(error: Binding<Error?>) -> some View
 ```
 
+### `.confirmationPrompt(_:message:isPresented:choices:cancel:)`
+
+A titled confirmation dialog (`.confirmationDialog` with `titleVisibility: .visible`) whose buttons are passed as values, so a caller can build them conditionally without repeating the dialog scaffolding. Not async, and not routed through `NnErrorHandlingContext`.
+
+```swift
+func confirmationPrompt(
+    _ title: String,
+    message: String,
+    isPresented: Bool,
+    choices: [ConfirmationChoice],
+    cancel: ConfirmationCancel
+) -> some View
+```
+
+- `title`: always shown. `message`: shown below the title.
+- `choices`: action buttons, shown in order.
+- `cancel`: the single `.cancel`-role button.
+
+**`isPresented` is a plain `Bool`, not a `Binding`.** Derive it from the state that triggers the prompt (e.g. `pendingFile != nil`). Every dismissal (Escape, clicking away, or the cancel button) runs `cancel.action`, so that action must clear the triggering state. Choice actions must clear it too, or the dialog will reappear.
+
+**Return key:** unlike the modifiers above, no button is the default automatically. A choice or the cancel button with `isDefault: true` gets `.keyboardShortcut(.defaultAction)`. Mark at most one. The shortcut is compiled out on watchOS.
+
+```swift
+@State private var pendingFile: FileItem?
+
+MyView()
+    .confirmationPrompt(
+        "Delete \(pendingFile?.name ?? "")?",
+        message: "This can't be undone.",
+        isPresented: pendingFile != nil,
+        choices: [
+            ConfirmationChoice(title: "Move to Trash", role: .destructive, isDefault: true) {
+                trash(pendingFile); pendingFile = nil
+            },
+            ConfirmationChoice(title: "Delete Permanently", role: .destructive, isDefault: false) {
+                delete(pendingFile); pendingFile = nil
+            }
+        ],
+        cancel: ConfirmationCancel(title: "Keep", isDefault: false) { pendingFile = nil }
+    )
+```
+
+### Struct: ConfirmationChoice
+
+One action button in a `confirmationPrompt`. `isDefault` binds Return to it, e.g. to preselect the choice matching a saved preference.
+
+```swift
+public struct ConfirmationChoice {
+    public init(title: String, role: ButtonRole?, isDefault: Bool, action: @escaping () -> Void)
+}
+```
+
+### Struct: ConfirmationCancel
+
+The dismissing button in a `confirmationPrompt`. It has no `role` parameter: the modifier always applies `.cancel`, since SwiftUI needs exactly one cancel button for Escape to dismiss. Its `action` also runs on every other dismissal.
+
+```swift
+public struct ConfirmationCancel {
+    public init(title: String, isDefault: Bool, action: @escaping () -> Void)
+}
+```
+
 ---
 
 ## Async Action Modifiers

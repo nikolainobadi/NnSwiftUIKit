@@ -175,6 +175,28 @@ MyView()
     )
 ```
 
+#### Confirmation Prompt
+Pass the buttons as values, so you can build them conditionally. `isPresented` is a plain `Bool`, and every way of dismissing the dialog (Escape, clicking away, or the cancel button) runs the cancel action. A button with `isDefault: true` takes the Return key.
+```swift
+@State private var pendingFile: FileItem?
+
+MyView()
+    .confirmationPrompt(
+        "Delete this file?",
+        message: "This can't be undone.",
+        isPresented: pendingFile != nil,
+        choices: [
+            ConfirmationChoice(title: "Move to Trash", role: .destructive, isDefault: true) {
+                // Trash the file
+                pendingFile = nil
+            }
+        ],
+        cancel: ConfirmationCancel(title: "Keep", isDefault: false) {
+            pendingFile = nil
+        }
+    )
+```
+
 ### Custom View Modifiers
 #### Apply Gradient Background
 ```swift
