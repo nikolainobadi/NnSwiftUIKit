@@ -16,7 +16,7 @@ struct DeleteRowViewModifier: ViewModifier {
         if isActive {
             content
                 .swipeActions {
-                    Button(action: { showingConfirmation = true }) {
+                    AsyncTryButton(action: handleSwipe, hideLoadingIndicator: !skipConfirmation) {
                         Label(swipeButtonInfo.text, systemImage: swipeButtonInfo.systemImage)
                     }
                     .tint(swipeButtonTint)
@@ -30,6 +30,17 @@ struct DeleteRowViewModifier: ViewModifier {
                 }
         } else {
             content
+        }
+    }
+}
+
+// MARK: - Private Methods
+private extension DeleteRowViewModifier {
+    func handleSwipe() async throws {
+        if skipConfirmation {
+            try await delete()
+        } else {
+            showingConfirmation = true
         }
     }
 }
@@ -55,7 +66,7 @@ public extension View {
     /// - Parameters:
     ///   - message: The confirmation message shown before deletion. Defaults to `"Are you sure you want to delete this item?"`.
     ///   - isActive: A Boolean controlling whether the swipe action and confirmation are applied. Defaults to `true`.
-    ///   - skipConfirmation: A Boolean determining whether to skip the confirmation dialog and delete immediately.
+    ///   - skipConfirmation: A Boolean determining whether to skip the confirmation dialog and delete immediately. Defaults to `false`.
     ///   - swipeButtonTint: The tint color applied to the swipe button. Defaults to `.red`.
     ///   - swipeButtonRole: The button role (e.g. `.destructive`) used in the confirmation dialog. Defaults to `.destructive`.
     ///   - swipeButtonInfo: Optional metadata describing the swipe button’s label and accessibility identifier. Defaults to a red trash icon labeled “Delete”.

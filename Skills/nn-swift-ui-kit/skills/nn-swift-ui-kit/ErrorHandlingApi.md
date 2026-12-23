@@ -501,7 +501,7 @@ func tappable(
     tapIsActive: Bool = true,
     withChevron: Bool = false,
     maxWidth: CGFloat = .infinity,
-    tint: Color = .primary,
+    tint: Color? = nil, // falls back to \.rowItemTint environment
     alignment: Alignment = .leading,
     hideLoadingIndicator: Bool = false,
     onTapGesture: @escaping () async throws -> Void
@@ -576,6 +576,8 @@ func asyncConfirmation(
 ### `.withSwipeDelete(message:isActive:skipConfirmation:swipeButtonTint:swipeButtonRole:swipeButtonInfo:alertButtonInfo:delete:)`
 
 Swipe-to-delete with confirmation dialog. Uses both `AccessibleLabelInfo` (swipe button) and `AccessibleItemInfo` (alert button).
+
+With `skipConfirmation: true`, the swipe button runs `delete` immediately and shows no dialog, so `message`, `swipeButtonRole`, and `alertButtonInfo` are unused.
 
 ```swift
 func withSwipeDelete(

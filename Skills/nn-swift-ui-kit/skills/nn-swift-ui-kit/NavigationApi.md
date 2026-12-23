@@ -225,6 +225,8 @@ func withCustomNavBarButton<V: View>(
 
 Auto-tracks changes by comparing `itemToModify` against a snapshot taken at initialization.
 
+`placement: nil` follows the dismiss type: `.done` -> `.topBarTrailing`; `.cancel` (the default) and `.xmark` -> `.topBarLeading`.
+
 ```swift
 func withDiscardChangesNavBarDismissButton<Item: Equatable>(
     _ title: String? = nil,
@@ -239,6 +241,8 @@ func withDiscardChangesNavBarDismissButton<Item: Equatable>(
 ### `.withDiscardChangesNavBarDismissButton(_:message:placement:didMakeChanges:dismissType:dismissButtonInfo:)`
 
 Manual change tracking with a `Bool`.
+
+`placement: nil` follows the dismiss type: `.done` -> `.topBarTrailing`; `.cancel` (the default) and `.xmark` -> `.topBarLeading`.
 
 ```swift
 func withDiscardChangesNavBarDismissButton(
@@ -259,7 +263,7 @@ func withDiscardChangesNavBarDismissButton(
 .withDiscardChangesNavBarDismissButton(itemToModify:)
   +-- computes didMakeChanges = (itemToModify != originalItem)
       +-- .withDiscardChangesNavBarDismissButton(didMakeChanges:)
-           +-- .withNavBarDismissButton(dismissType:)
+           +-- .withNavBarDismissButton(placement:dismissType:)
                 +-- .withNavBarButton(buttonContent:action:)
                      +-- AsyncTryButton + .withFont + .setOptionalAccessibiltyId
 ```

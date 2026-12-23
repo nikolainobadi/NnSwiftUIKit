@@ -180,6 +180,10 @@ static func checkboxToggleStyle(
 ```swift
 Toggle("Agree", isOn: $agreed)
     .toggleStyle(.checkboxToggleStyle(tint: .blue))
+
+// Custom images
+Toggle("Favorite", isOn: $isFavorite)
+    .toggleStyle(.checkboxToggleStyle(tint: .yellow, onImage: .system("star.fill"), offImage: .system("star")))
 ```
 
 ---

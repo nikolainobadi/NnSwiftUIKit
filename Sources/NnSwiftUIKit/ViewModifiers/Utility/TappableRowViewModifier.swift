@@ -3,7 +3,7 @@ import SwiftUI
 struct TappableRowViewModifier: ViewModifier {
     @Environment(NnErrorHandlingContext.self) private var context
     
-    let tint: Color
+    let tint: Color?
     let tapIsActive: Bool
     let withChevron: Bool
     let maxWidth: CGFloat
@@ -44,7 +44,7 @@ public extension View {
     ///   - tapIsActive: A Boolean controlling whether the tap gesture is active. Defaults to `true`.
     ///   - withChevron: A Boolean indicating if a chevron should appear on the right. Defaults to `false`.
     ///   - maxWidth: The maximum width of the row. Defaults to `.infinity`.
-    ///   - tint: The color used for the chevron and accent. Defaults to `.primary`.
+    ///   - tint: The color used for the chevron, if displayed. If `nil`, uses the environment's `rowItemTint` value. Defaults to `nil`.
     ///   - alignment: The content alignment within the row. Defaults to `.leading`.
     ///   - hideLoadingIndicator: Whether async actions should hide the loading overlay. Defaults to `false`.
     ///   - onTapGesture: The asynchronous action to perform when the row is tapped.
@@ -53,7 +53,7 @@ public extension View {
         tapIsActive: Bool = true,
         withChevron: Bool = false,
         maxWidth: CGFloat = .infinity,
-        tint: Color = .primary,
+        tint: Color? = nil,
         alignment: Alignment = .leading,
         hideLoadingIndicator: Bool = false,
         onTapGesture: @escaping () async throws -> Void
