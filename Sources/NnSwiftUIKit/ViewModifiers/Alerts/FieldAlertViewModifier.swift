@@ -12,8 +12,20 @@ struct FieldAlertViewModifier: ViewModifier {
     let action: (String) async throws -> Void
     
     private func save() async throws {
-        try await action(fieldText)
+        let submittedText = fieldText
+        
+        // Cleared before awaiting so a slow save can't wipe text typed into a reopened alert.
         clearField()
+        
+        do {
+            try await action(submittedText)
+        } catch {
+            if fieldText.isEmpty {
+                fieldText = submittedText
+            }
+            
+            throw error
+        }
     }
     
     private func clearField() {

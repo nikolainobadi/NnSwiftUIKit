@@ -215,11 +215,11 @@ func singleFieldAlert(
 ) -> some View
 ```
 
-**Note:** Field text is cleared on success and on cancel, as in `doubleFieldAlert`. If the action throws, the text is kept, so it is still there when the alert is presented again.
+**Note:** Field text is cleared on cancel and as soon as the action starts, so the alert opens empty even if it is presented again during a slow save. If the action throws, the submitted text is restored, unless new text has been typed in the meantime.
 
 ### `.doubleFieldAlert(_:isPresented:firstFieldInfo:secondFieldInfo:buttonInfo:cancelInfo:hideLoadingIndicator:action:)`
 
-Alert with two text fields. Both fields are cleared on success and on cancel.
+Alert with two text fields. Both fields are cleared on cancel and as soon as the action starts. If the action throws, the submitted text is restored, unless either field has new text.
 
 ```swift
 func doubleFieldAlert(
@@ -363,7 +363,7 @@ func alertPrompt(
 ```
 
 **How it differs from `.singleFieldAlert`:**
-- The caller owns the text binding (through `AlertField`), so the field can be filled in before the alert appears, e.g. a rename that opens on the current name. `.singleFieldAlert` keeps its own field state and opens empty, unless the last action failed, in which case the text is kept.
+- The caller owns the text binding (through `AlertField`), so the field can be filled in before the alert appears, e.g. a rename that opens on the current name. `.singleFieldAlert` keeps its own field state and opens empty, unless the last action failed, in which case the submitted text is restored.
 - The confirm action is synchronous and reads the caller's binding. Nothing is passed to it.
 - `confirm.role` is the caller's choice (often `nil`). It is not forced to `.destructive`.
 
