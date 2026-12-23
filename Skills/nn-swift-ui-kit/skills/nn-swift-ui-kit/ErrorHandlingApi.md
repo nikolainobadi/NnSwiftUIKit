@@ -47,10 +47,10 @@ Use `performAction` to run custom actions through the injected context. The load
 
 ### Internal Flow
 
-1. Sets `isLoading = true` (unless `hideLoadingIndicator` is true)
+1. Counts the action as loading (unless `hideLoadingIndicator` is true). `isLoading` is true while at least one counted action is running
 2. Spawns a `Task` on `@MainActor`, awaits the action
 3. On throw: creates `NnErrorAlert` from the error and stores it in `currentAlert`, which presents the alert
-4. Always sets `isLoading = false` after completion, regardless of success/failure
+4. Stops counting the action after completion, regardless of success/failure. When actions overlap, the loading indicator stays visible until the last counted one finishes
 5. When the user dismisses the alert, `currentAlert` is cleared
 
 If the thrown error conforms to `NnDisplayableError`, the alert uses `error.title` and `error.message`. Otherwise falls back to `"Error"` / `error.localizedDescription`.
@@ -215,11 +215,11 @@ func singleFieldAlert(
 ) -> some View
 ```
 
-**Note:** Field text is **not** cleared on successful submit — only cleared on cancel. This differs from `doubleFieldAlert` which clears on both success and cancel.
+**Note:** Field text is cleared on cancel and as soon as the action starts, so the alert opens empty even if it is presented again during a slow save. If the action throws, the submitted text is restored, unless new text has been typed in the meantime.
 
 ### `.doubleFieldAlert(_:isPresented:firstFieldInfo:secondFieldInfo:buttonInfo:cancelInfo:hideLoadingIndicator:action:)`
 
-Alert with two text fields. Both fields are cleared on success and on cancel.
+Alert with two text fields. Both fields are cleared on cancel and as soon as the action starts. If the action throws, the submitted text is restored, unless either field has new text.
 
 ```swift
 func doubleFieldAlert(
@@ -248,9 +248,38 @@ func showingAlert(
 ) -> some View
 ```
 
+### `.showingAlert(item:cancelInfo:)`
+
+Dismiss-only alert driven by an optional `AlertItem`. Presents while `item` is non-nil, and resets it to `nil` on dismiss. The button label resolves as in `.showingAlert(_:message:...)` above.
+
+```swift
+public protocol AlertItem: Identifiable, Sendable {
+    var title: String { get }
+    var message: String { get }
+}
+
+func showingAlert<Item: AlertItem>(
+    item: Binding<Item?>,
+    cancelInfo: AccessibleItemInfo? = nil
+) -> some View
+```
+
+```swift
+struct SyncAlert: AlertItem {
+    let id = UUID()
+    let title: String
+    let message: String
+}
+
+@State private var syncAlert: SyncAlert?
+
+MyView()
+    .showingAlert(item: $syncAlert)
+```
+
 ### `.showingError(error:)`
 
-Presents an alert from an `Error?` binding. Uses `.constant(error != nil)` for presentation — the binding is never automatically reset to nil on dismiss.
+Presents a dismiss-only alert while an `Error?` binding is non-nil, and resets the binding to `nil` on dismiss. An `NnDisplayableError` supplies the alert's `title` and `message`. Any other error is titled "Error" and shows its `localizedDescription`. Doesn't need `.withNnErrorHandling()`.
 
 ```swift
 func showingError(error: Binding<Error?>) -> some View
@@ -334,7 +363,7 @@ func alertPrompt(
 ```
 
 **How it differs from `.singleFieldAlert`:**
-- The caller owns the text binding (through `AlertField`), so the field can be filled in before the alert appears, e.g. a rename that opens on the current name. `.singleFieldAlert` keeps its own field state and always opens empty.
+- The caller owns the text binding (through `AlertField`), so the field can be filled in before the alert appears, e.g. a rename that opens on the current name. `.singleFieldAlert` keeps its own field state and opens empty, unless the last action failed, in which case the submitted text is restored.
 - The confirm action is synchronous and reads the caller's binding. Nothing is passed to it.
 - `confirm.role` is the caller's choice (often `nil`). It is not forced to `.destructive`.
 
@@ -372,6 +401,64 @@ The text field in an `alertPrompt`. The binding stays with the caller, so the fi
 ```swift
 public struct AlertField {
     public init(placeholder: String, text: Binding<String>)
+}
+```
+
+### `.textFieldAlert(_:message:item:text:placeholder:disableAutocorrection:isValid:saveInfo:cancelInfo:onSave:secondaryInfo:onSecondary:)`
+
+Alert with one text field for editing an optional item. Presents while `item` is non-nil, and resets it to `nil` on every dismissal. Not async, and not routed through `NnErrorHandlingContext`.
+
+```swift
+func textFieldAlert<Item>(
+    _ title: String,
+    message: String? = nil,
+    item: Binding<Item?>,
+    text: Binding<String>,
+    placeholder: @escaping (Item) -> String,
+    disableAutocorrection: Bool = false,
+    isValid: @escaping (String) -> Bool = { _ in true },
+    saveInfo: AccessibleItemInfo = .init(prompt: "Save"),
+    cancelInfo: AccessibleItemInfo = .init(prompt: "Cancel"),
+    onSave: @escaping (Item, String) -> Void,
+    secondaryInfo: AccessibleItemInfo? = nil,
+    onSecondary: ((Item) -> Void)? = nil
+) -> some View
+```
+
+- `Item` has no protocol requirements.
+- `text`: owned by the caller. Set it before setting `item` to pre-fill the field. The modifier never clears it.
+- `isValid`: the save button is disabled while this returns `false`.
+- `onSave` and `onSecondary`: receive the presented item, so they don't need to read or clear the `item` binding.
+- `secondaryInfo` and `onSecondary`: add a destructive button. It appears only when both are non-nil.
+
+**Return key:** no button gets `.keyboardShortcut(.defaultAction)`.
+
+**Choosing a one-field alert:**
+- `.textFieldAlert`: edits an optional item, with validation or a second action.
+- `.singleFieldAlert`: the action is `async throws` and should show the loading indicator and error alert. It owns its text, so the field can't be pre-filled.
+- `.alertPrompt`: presentation is a plain `Bool`, and the caller sets the confirm button's role and Return key. It has no validation or second action.
+
+```swift
+@State private var renamingFile: FileItem?
+@State private var renameText = ""
+
+MyView()
+    .textFieldAlert(
+        "Rename File",
+        message: "The name can't be empty.",
+        item: $renamingFile,
+        text: $renameText,
+        placeholder: { $0.name },
+        isValid: { !$0.isEmpty },
+        onSave: { file, newName in rename(file, to: newName) },
+        secondaryInfo: .init(prompt: "Reset to Default"),
+        onSecondary: { file in resetName(of: file) }
+    )
+
+// Seed the field before presenting:
+func beginRename(_ file: FileItem) {
+    renameText = file.name
+    renamingFile = file
 }
 ```
 
@@ -414,7 +501,7 @@ func tappable(
     tapIsActive: Bool = true,
     withChevron: Bool = false,
     maxWidth: CGFloat = .infinity,
-    tint: Color = .primary,
+    tint: Color? = nil, // falls back to \.rowItemTint environment
     alignment: Alignment = .leading,
     hideLoadingIndicator: Bool = false,
     onTapGesture: @escaping () async throws -> Void
@@ -489,6 +576,8 @@ func asyncConfirmation(
 ### `.withSwipeDelete(message:isActive:skipConfirmation:swipeButtonTint:swipeButtonRole:swipeButtonInfo:alertButtonInfo:delete:)`
 
 Swipe-to-delete with confirmation dialog. Uses both `AccessibleLabelInfo` (swipe button) and `AccessibleItemInfo` (alert button).
+
+With `skipConfirmation: true`, the swipe button runs `delete` immediately and shows no dialog, so `message`, `swipeButtonRole`, and `alertButtonInfo` are unused.
 
 ```swift
 func withSwipeDelete(
@@ -596,6 +685,4 @@ func sheetWithErrorHandling<Item: Identifiable, Sheet: View>(
 - **Conform errors to `NnDisplayableError`** — Without conformance, error alerts show generic `localizedDescription`. Custom `title` and `message` provide better UX.
 - **Use `hideLoadingIndicator: true` for background work** — `.throwingTask()` and `.delayedOnAppear()` default to hiding the spinner. Explicit async actions (buttons, submits) default to showing it.
 - **Sheet error handling is scoped** — `.sheetWithErrorHandling()` creates an independent error context. Errors in sheets don't affect the parent. This is intentional — use it for modal flows.
-- **`singleFieldAlert` vs `doubleFieldAlert` clearing** — `singleFieldAlert` does NOT clear the field on successful submit (only on cancel). `doubleFieldAlert` clears on both. Plan your field state accordingly.
-- **`.showingError(error:)` does not auto-reset** — The error binding is not cleared on alert dismiss. Reset it manually in your view logic.
 - **Haptics fire before the action** — `AsyncTryButton` haptics trigger before the async work starts, not on completion.

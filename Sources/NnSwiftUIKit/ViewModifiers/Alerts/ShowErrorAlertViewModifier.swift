@@ -6,9 +6,9 @@ struct ShowErrorAlertViewModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .showingAlert(
-                error?.message ?? "Error",
-                message: error?.localizedDescription ?? "An unknown error has occured",
-                isPresented: .constant(error != nil)
+                error?.title ?? "Error",
+                message: error?.message ?? "An unknown error has occurred",
+                isPresented: $error.isPresent()
             )
     }
 }
@@ -16,8 +16,8 @@ struct ShowErrorAlertViewModifier: ViewModifier {
 public extension View {
     /// Displays an alert automatically when the bound `Error?` becomes non-nil.
     ///
-    /// The alert shows the localized description of the error and dismisses it when the user taps "OK".
-    /// After dismissal, the `error` binding is reset to `nil`.
+    /// An `NnDisplayableError` supplies the alert's title and message. Any other error is titled "Error"
+    /// and shows its localized description. After dismissal, the `error` binding is reset to `nil`.
     ///
     /// - Parameter error: A binding to an optional `Error`. When non-nil, an alert is presented.
     func showingError(error: Binding<Error?>) -> some View {

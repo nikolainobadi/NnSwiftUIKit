@@ -7,14 +7,14 @@ struct CustomDiscardChangesViewModifier: ViewModifier {
     
     let title: String
     let message: String
-    let placement: ToolbarItemPlacement
+    let placement: ToolbarItemPlacement?
     let didMakeChanges: Bool
     let dismissType: NavBarDismissType
     let dismissButtonInfo: AccessibleItemInfo
     
     func body(content: Content) -> some View {
         content
-            .withNavBarDismissButton(dismissType: dismissType) {
+            .withNavBarDismissButton(placement: placement, dismissType: dismissType) {
                 if didMakeChanges {
                     showingConfirmation = true
                 } else {
@@ -42,7 +42,7 @@ public extension View {
     /// - Parameters:
     ///   - title: The title of the confirmation dialog. Defaults to "Changes Detected".
     ///   - message: The message displayed in the confirmation dialog. Defaults to "You've made changes to this item. Would you like to discard the changes?".
-    ///   - placement: The placement of the dismiss button in the navigation bar. Defaults to `.topBarLeading`.
+    ///   - placement: The placement of the dismiss button in the navigation bar. If `nil`, uses the default for `dismissType`: trailing for `.done`, otherwise leading. Defaults to `nil`.
     ///   - didMakeChanges: A Boolean indicating whether changes have been made. You are responsible for tracking this state.
     ///   - dismissType: The type of dismiss button (e.g., `.cancel`, `.xmark`, `.done`). Defaults to `.cancel`.
     ///   - dismissButtonInfo: Accessibility information for the "Discard Changes" button in the confirmation dialog. Defaults to `.init(prompt: "Discard Changes")`.
@@ -59,7 +59,7 @@ public extension View {
             CustomDiscardChangesViewModifier(
                 title: title ?? "Changes Detected",
                 message: message ?? "You've made changes to this item. Would you like to discard the changes?",
-                placement: placement ?? .topBarLeading,
+                placement: placement,
                 didMakeChanges: didMakeChanges,
                 dismissType: dismissType ?? .cancel,
                 dismissButtonInfo: dismissButtonInfo ?? .init(prompt: "Discard Changes")

@@ -12,7 +12,20 @@ struct FieldAlertViewModifier: ViewModifier {
     let action: (String) async throws -> Void
     
     private func save() async throws {
-        try await action(fieldText)
+        let submittedText = fieldText
+        
+        // Cleared before awaiting so a slow save can't wipe text typed into a reopened alert.
+        clearField()
+        
+        do {
+            try await action(submittedText)
+        } catch {
+            if fieldText.isEmpty {
+                fieldText = submittedText
+            }
+            
+            throw error
+        }
     }
     
     private func clearField() {
@@ -21,7 +34,7 @@ struct FieldAlertViewModifier: ViewModifier {
     
     func body(content: Content) -> some View {
         content
-            .asyncAlert(message, isPresented: $isPresented, buttonInfo: buttonInfo, cancelInfo: cancelInfo, action: save, cancelAction: clearField) {
+            .asyncAlert(message, isPresented: $isPresented, buttonInfo: buttonInfo, cancelInfo: cancelInfo, hideLoadingIndicator: hideLoadingIndicator, action: save, cancelAction: clearField) {
                 TextField(fieldInfo.prompt, text: $fieldText)
                     .setOptionalAccessibiltyId(fieldInfo.accessibilityId)
             }

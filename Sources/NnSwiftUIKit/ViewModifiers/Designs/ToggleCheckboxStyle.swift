@@ -12,7 +12,7 @@ public struct ToggleCheckboxStyle: ToggleStyle {
             Spacer()
             
             Button(action: { configuration.isOn.toggle() }) {
-                Image(systemName: configuration.isOn ? "checkmark.square" : "square")
+                Image(imageType: configuration.isOn ? onImage : offImage)
                     .tint(tint)
             }
         }

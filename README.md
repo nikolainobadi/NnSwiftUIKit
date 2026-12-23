@@ -159,6 +159,23 @@ MyView()
     )
 ```
 
+#### Item Alert
+Conform a type to `AlertItem` to show a dismiss-only alert whenever an optional value is set. Dismissing the alert sets the value back to `nil`.
+```swift
+struct SyncAlert: AlertItem {
+    let id = UUID()
+    let title: String
+    let message: String
+}
+
+@State private var syncAlert: SyncAlert?
+
+MyView()
+    .showingAlert(item: $syncAlert)
+
+// Set syncAlert = SyncAlert(title: "Sync Complete", message: "Everything is up to date.")
+```
+
 #### Confirmation Alert
 ```swift
 @State private var isConfirmPresented = false
@@ -215,6 +232,31 @@ MyView()
         },
         cancel: ConfirmationCancel(title: "Cancel", isDefault: false) {
             renamingFile = nil
+        }
+    )
+
+// Set renameText = file.name before setting renamingFile = file
+```
+
+#### Text Field Alert
+Edit an optional item with one text field. The alert shows while the item is set, and every button sets it back to `nil`. You own the text binding, so you can fill the field in first. Save is disabled while `isValid` returns `false`, and you can add a second, destructive button.
+```swift
+@State private var renamingFile: FileItem?
+@State private var renameText = ""
+
+MyView()
+    .textFieldAlert(
+        "Rename File",
+        item: $renamingFile,
+        text: $renameText,
+        placeholder: { $0.name },
+        isValid: { !$0.isEmpty },
+        onSave: { file, newName in
+            // Rename the file
+        },
+        secondaryInfo: .init(prompt: "Reset to Default"),
+        onSecondary: { file in
+            // Reset the name
         }
     )
 

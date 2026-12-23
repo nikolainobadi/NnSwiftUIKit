@@ -14,8 +14,22 @@ struct DoubleFieldAlertViewModifier: ViewModifier {
     let action: (String, String) async throws -> Void
     
     private func save() async throws {
-        try await action(firstFieldText, secondFieldText)
+        let submittedFirstText = firstFieldText
+        let submittedSecondText = secondFieldText
+        
+        // Cleared before awaiting so a slow save can't wipe text typed into a reopened alert.
         clearFields()
+        
+        do {
+            try await action(submittedFirstText, submittedSecondText)
+        } catch {
+            if firstFieldText.isEmpty && secondFieldText.isEmpty {
+                firstFieldText = submittedFirstText
+                secondFieldText = submittedSecondText
+            }
+            
+            throw error
+        }
     }
     
     private func clearFields() {

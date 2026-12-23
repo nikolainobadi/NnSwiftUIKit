@@ -47,9 +47,6 @@ public enum PanGestureSwipeDirection {
 
 // MARK: - Custom Gesture
 private struct CustomGesture: UIViewRepresentable {
-    /// A unique identifier for the gesture.
-    private let gestureId = UUID().uuidString
-    
     /// A closure that handles changes in the pan gesture.
     var onChange: (UIPanGestureRecognizer) -> Void
     
@@ -65,7 +62,11 @@ private struct CustomGesture: UIViewRepresentable {
     
     /// Updates the view with the gesture recognizer.
     func updateUIView(_ uiView: UIViewType, context: Context) {
+        context.coordinator.onChange = onChange
+        
         DispatchQueue.main.async {
+            let gestureId = context.coordinator.gestureId
+            
             if let superview = uiView.superview?.superview,
                !(superview.gestureRecognizers?.contains(where: { $0.name == gestureId }) ?? false) {
                 let gesture = UIPanGestureRecognizer(target: context.coordinator, action: #selector(context.coordinator.gestureChange(gesture:)))
@@ -80,6 +81,9 @@ private struct CustomGesture: UIViewRepresentable {
     
     /// A coordinator class that handles gesture recognizer delegate methods.
     class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        /// Identifies the recognizer across view updates, so it is only added once.
+        let gestureId = UUID().uuidString
+        
         var onChange: (UIPanGestureRecognizer) -> Void
         
         init(onChange: @escaping (UIPanGestureRecognizer) -> Void) {

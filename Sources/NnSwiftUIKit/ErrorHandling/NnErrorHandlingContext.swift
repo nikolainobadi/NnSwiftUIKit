@@ -4,8 +4,12 @@ import Observation
 @MainActor
 @Observable
 public final class NnErrorHandlingContext {
-    var isLoading: Bool = false
+    private var activeLoadingCount = 0
     var currentAlert: NnErrorAlert?
+
+    var isLoading: Bool {
+        return activeLoadingCount > 0
+    }
 
     var showingAlert: Bool {
         return currentAlert != nil
@@ -55,7 +59,7 @@ public extension NnErrorHandlingContext {
 private extension NnErrorHandlingContext {
     func configureLoading(isLoading: Bool, hideLoadingIndicator: Bool) {
         if !hideLoadingIndicator {
-            self.isLoading = isLoading
+            activeLoadingCount += isLoading ? 1 : -1
         }
     }
 }

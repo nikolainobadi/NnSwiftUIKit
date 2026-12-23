@@ -129,6 +129,56 @@ extension NnErrorHandlingContextTests {
     }
 
     @Test
+    func `The loading indicator stays visible while another action is still running`() async {
+        let sut = makeSUT()
+        let (firstGate, releaseFirst) = AsyncStream<Void>.makeStream()
+        let (secondGate, releaseSecond) = AsyncStream<Void>.makeStream()
+        let (secondStarted, markSecondStarted) = AsyncStream<Void>.makeStream()
+        let (firstFinished, markFirstFinished) = AsyncStream<Void>.makeStream()
+        defer { releaseSecond.finish() }
+
+        sut.performAction(hideLoadingIndicator: false) {
+            for await _ in firstGate { break }
+            markFirstFinished.yield()
+        }
+        sut.performAction(hideLoadingIndicator: false) {
+            markSecondStarted.yield()
+            for await _ in secondGate { break }
+        }
+        for await _ in secondStarted { break }
+        releaseFirst.yield()
+        for await _ in firstFinished { break }
+        await Task.yield()
+
+        #expect(sut.isLoading)
+    }
+
+    @Test
+    func `The loading indicator hides once all overlapping actions finish`() async throws {
+        let sut = makeSUT()
+        let (firstGate, releaseFirst) = AsyncStream<Void>.makeStream()
+        let (secondGate, releaseSecond) = AsyncStream<Void>.makeStream()
+        let (secondStarted, markSecondStarted) = AsyncStream<Void>.makeStream()
+        let (firstFinished, markFirstFinished) = AsyncStream<Void>.makeStream()
+
+        sut.performAction(hideLoadingIndicator: false) {
+            for await _ in firstGate { break }
+            markFirstFinished.yield()
+        }
+        sut.performAction(hideLoadingIndicator: false) {
+            markSecondStarted.yield()
+            for await _ in secondGate { break }
+        }
+        for await _ in secondStarted { break }
+        releaseFirst.yield()
+        for await _ in firstFinished { break }
+        releaseSecond.yield()
+        try #require(await waitUntil { !sut.isLoading })
+
+        #expect(!sut.isLoading)
+    }
+
+    @Test
     func `A hidden loading indicator never shows during the action`() async {
         let sut = makeSUT()
         let (gate, release) = AsyncStream<Void>.makeStream()
