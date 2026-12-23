@@ -8,7 +8,7 @@ user-invocable: true
 
 Reusable SwiftUI components, view modifiers, and utilities for error handling, async operations, custom alerts, font customization, and UI utilities.
 
-**Dependency:** `https://github.com/nikolainobadi/NnSwiftUIKit.git` from `5.0.1`
+**Dependency:** `https://github.com/nikolainobadi/NnSwiftUIKit.git` from `5.1.0`
 **Platforms:** iOS 17+ | macOS 27+ | watchOS 10+ | **Swift:** 6.4
 
 This skill lives in the package repo it documents (`Skills/nn-swift-ui-kit/`), so the API and its
@@ -18,7 +18,7 @@ reference change in the same PR. Source of truth is `Sources/NnSwiftUIKit/`.
 
 | File | Purpose | Load When |
 |------|---------|-----------|
-| `ErrorHandlingApi.md` | Error handling system, async action modifiers, alerts, accessibility types | Working with NnErrorHandlingContext, AsyncTryButton, alert modifiers, `AlertItem`, `.showingAlert(item:)`, `.confirmationPrompt()`, `.alertPrompt()`, `.textFieldAlert()`, async action modifiers, AccessibleItemInfo |
+| `ErrorHandlingApi.md` | Error handling system, async action modifiers, alerts, accessibility types | Working with NnErrorHandlingContext, AsyncTryButton, alert modifiers, `AlertItem`, `.showingAlert(item:)`, `.showingError(error:)`, `.confirmationPrompt()`, `.alertPrompt()`, `.textFieldAlert()`, async action modifiers, AccessibleItemInfo |
 | `AppearanceApi.md` | Font system, styling modifiers, gradient backgrounds, visual transforms | Configuring fonts, applying gradients, styling rows, using ToggleCheckboxStyle, unfold animations |
 | `NavigationApi.md` | Navigation bar modifiers, tab item configuration, reorderable tabs (macOS), window close handling with `.onCloseButton(perform:)` (macOS), quit confirmation with `QuitController` (macOS), conditional view modifiers, gestures, custom views | Adding nav bar buttons, dismiss buttons, discard changes, configuring tabs with NnTabItem, drag-and-drop tab reordering on macOS, replacing what a window's close button or ⌘W does on macOS with `.onCloseButton(perform:)`, asking the user before a macOS app quits with `QuitController`, conditional rendering, SliderStepperView, OptionalStepper |
 

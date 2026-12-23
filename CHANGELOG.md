@@ -7,9 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-23
+
 ### Added
 - On macOS, `.onCloseButton(perform:)` runs an action instead of closing the window when its close button is clicked or ⌘W is pressed.
 - On macOS, `QuitController` can ask the user to confirm before the app quits. The app decides when to ask and supplies the alert's text with `QuitConfirmation`, and `QuitTrigger` tells it whether the quit came from `quitFromCloseButton()`.
+- Use `.confirmationPrompt(...)` for a confirmation dialog with configurable action and cancel buttons, including a default action for Return on iOS and macOS.
+- Use `.alertPrompt(...)` for an alert with a prefillable text field and configurable confirm and cancel buttons.
+- Use `.showingAlert(item:)` with an `AlertItem` to present a dismiss-only alert and clear the bound item on dismissal.
+- Use `.textFieldAlert(...)` to edit a bound item with prefilled text, Save validation, and an optional destructive action. Dismissing the alert clears the item.
+
+### Changed
+- `.tappable(...)` now accepts an optional `tint` and uses the environment's `rowItemTint` for the chevron by default. Pass `tint: .primary` to keep the previous color.
+
+### Fixed
+- `.showingError(error:)` now uses the title and message supplied by `NnDisplayableError` and clears the bound error on dismissal.
+- The loading indicator stays visible until all overlapping actions that request it finish.
+- `.singleFieldAlert(...)` and `.doubleFieldAlert(...)` clear submitted text while saving and restore it after a failure if the fields are still empty. A slow save leaves new input intact.
+- `.singleFieldAlert(...)` now honors `hideLoadingIndicator`.
+- `ToggleCheckboxStyle` now displays the configured images for the on and off states.
+- The custom `.withDiscardChangesNavBarDismissButton(...)` overload now honors an explicit toolbar placement.
+- `.withSwipeDelete(skipConfirmation: true)` now deletes immediately when the swipe action is selected.
+- On iOS, `.handlingVerticalPanGesture(...)` avoids registering duplicate recognizers on view updates and uses the latest swipe handler.
 
 ## [5.0.1] - 2026-12-13
 

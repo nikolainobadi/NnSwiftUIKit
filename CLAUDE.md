@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 NnSwiftUIKit is a Swift Package offering reusable SwiftUI components, view modifiers, and utilities for iOS (17+), macOS (27+), and watchOS (10+). The package focuses on error handling, async operations, custom alerts, and UI utilities.
 
+On macOS, `onCloseButton(perform:)` handles the window close button and ⌘W. App quit confirmation lives in `Sources/NnSwiftUIKit/Quit/`. The app delegate returns `QuitController.terminateReply()` from `applicationShouldTerminate(_:)`. Use `QuitController.quitFromCloseButton()` as the close action when closing the window should quit the app.
+
 ## Testing
 
 For pull requests targeting `main`, `.github/workflows/ci.yml` runs `swift test` on macOS and builds the `NnSwiftUIKit` scheme separately for the iOS and watchOS simulators.
@@ -13,7 +15,7 @@ For pull requests targeting `main`, `.github/workflows/ci.yml` runs `swift test`
 When running those simulator builds locally, pass `-derivedDataPath "$(mktemp -d)"`. Don't copy CI's
 `-derivedDataPath DerivedData`: it puts build output inside the package, where Xcode shows it.
 
-`Tests/NnSwiftUIKitTests/NnErrorHandlingContextTests.swift` runs on `@MainActor`. Because `performAction` starts a `Task` and returns immediately, the tests use `waitUntil` to observe state changes and `AsyncStream` to hold actions open while checking the loading indicator.
+`Tests/NnSwiftUIKitTests/NnErrorHandlingContextTests.swift` runs on `@MainActor`. Because `performAction` starts a `Task` and returns immediately, the tests use `waitUntil` to observe state changes and `AsyncStream` to hold actions open while checking the loading indicator. The overlap tests use separate streams to release each action independently.
 
 `Tests/NnSwiftUIKitTests/DefaultFontSizeProviderTests.swift` compiles only on macOS. It checks that `DefaultFontSizeProvider` uses fixed point sizes per text style regardless of screen size or `useLegacyScaling`, and that custom fonts use those sizes.
 
@@ -40,6 +42,8 @@ When creating async action modifiers:
 - Accept `hideLoadingIndicator: Bool = false` parameter
 - Use `@Environment(NnErrorHandlingContext.self)` to access `NnErrorHandlingContext` when applicable
 - Let context handle error presentation via `performAction`
+
+The loading indicator stays visible until all running actions with `hideLoadingIndicator: false` finish.
 
 ## The NnSwiftUIKit Skill
 

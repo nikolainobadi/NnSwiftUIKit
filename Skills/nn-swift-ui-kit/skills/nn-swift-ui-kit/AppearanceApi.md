@@ -159,7 +159,7 @@ Image(imageType: .media("customIcon", nil))
 
 ## Struct: ToggleCheckboxStyle
 
-Custom `ToggleStyle` rendering as a checkbox with SF Symbol images.
+Custom `ToggleStyle` that uses the supplied `onImage` and `offImage` for the two states. Each can be an SF Symbol or an asset catalog image.
 
 ```swift
 public struct ToggleCheckboxStyle: ToggleStyle
@@ -262,6 +262,8 @@ Text("Shrinks").withFont(.body, layout: .autoSize)
 | `.fontSizeProvider(_:)` | `\.fontSizeProvider` | `DefaultFontSizeProvider()` |
 | `.rowItemTint(_:)` | `\.rowItemTint` | `.primary` |
 | `.showingAlertButtonInfo(_:)` | `\.showingAlertButtonInfo` | `AccessibleItemInfo(prompt: "Okay")` |
+
+`.asRowItem()` and `.tappable()` use the environment's row tint for their chevron when `withChevron` is enabled and `tint` is omitted or `nil`.
 
 ---
 

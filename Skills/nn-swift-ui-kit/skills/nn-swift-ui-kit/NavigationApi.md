@@ -221,11 +221,11 @@ func withCustomNavBarButton<V: View>(
 
 ## Discard Changes Modifiers (iOS only)
 
+Both overloads pass an explicit `placement` through to the toolbar button. With `placement: nil`, `.done` uses `.topBarTrailing`. `.cancel` (the default) and `.xmark` use `.topBarLeading`.
+
 ### `.withDiscardChangesNavBarDismissButton(_:message:itemToModify:placement:dismissType:dismissButtonInfo:)`
 
 Auto-tracks changes by comparing `itemToModify` against a snapshot taken at initialization.
-
-`placement: nil` follows the dismiss type: `.done` -> `.topBarTrailing`; `.cancel` (the default) and `.xmark` -> `.topBarLeading`.
 
 ```swift
 func withDiscardChangesNavBarDismissButton<Item: Equatable>(
@@ -241,8 +241,6 @@ func withDiscardChangesNavBarDismissButton<Item: Equatable>(
 ### `.withDiscardChangesNavBarDismissButton(_:message:placement:didMakeChanges:dismissType:dismissButtonInfo:)`
 
 Manual change tracking with a `Bool`.
-
-`placement: nil` follows the dismiss type: `.done` -> `.topBarTrailing`; `.cancel` (the default) and `.xmark` -> `.topBarLeading`.
 
 ```swift
 func withDiscardChangesNavBarDismissButton(
@@ -433,7 +431,7 @@ func quitFromCloseButton()
 
 - `confirmation` returns what to ask before quitting, or nil to quit without asking. It runs on every quit attempt, so it can depend on what the app is doing at that moment.
 - `terminateReply()` is the answer to return from `applicationShouldTerminate(_:)`.
-- `quitFromCloseButton()` quits the app with `.closeButton` as the trigger. Pass it to `.onCloseButton(perform:)`.
+- `quitFromCloseButton()` requests app termination with `.closeButton` as the trigger. Pass it to `.onCloseButton(perform:)`. If the user cancels and later presses ⌘Q, that attempt arrives as `.quitCommand`.
 
 ### `QuitTrigger` — macOS only
 
@@ -568,7 +566,7 @@ func withNavTitle(title: String?) -> some View
 
 ### `.handlingVerticalPanGesture(handleSwipeDirection:)` — iOS only
 
-Attaches a vertical pan gesture recognizer. The gesture recognizes simultaneously with other gestures.
+Attaches a vertical pan gesture recognizer. The gesture recognizes simultaneously with other gestures and uses the current `handleSwipeDirection` closure as the view updates.
 
 ```swift
 func handlingVerticalPanGesture(

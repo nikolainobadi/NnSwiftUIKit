@@ -68,7 +68,7 @@ NnSwiftUIKit is a comprehensive Swift package offering reusable SwiftUI componen
 To integrate `NnSwiftUIKit` into your project, add it to your dependencies in your `Package.swift` file:
 
 ```swift
-.package(url: "https://github.com/nikolainobadi/NnSwiftUIKit.git", from: "5.0.1")
+.package(url: "https://github.com/nikolainobadi/NnSwiftUIKit.git", from: "5.1.0")
 ```
 
 ## Usage
@@ -139,7 +139,7 @@ AsyncTryButton(
 ```
 
 The `NnErrorHandlingContext` is an `@Observable` class that is automatically injected via environment and manages:
-- Loading state with full-screen dimmed overlay and spinner
+- Loading state with a full-screen dimmed overlay and spinner that stays visible until all overlapping actions that show it have finished
 - Error presentation via native SwiftUI alerts (dismissing the alert clears it from the context)
 - Automatic error conversion from any thrown error to `NnErrorAlert`
 
@@ -149,6 +149,8 @@ To read the context directly, use `@Environment(NnErrorHandlingContext.self)` (i
 Create alerts with fields or confirmations using provided view modifiers:
 
 #### Double Field Alert
+Set `hideLoadingIndicator: true` to suppress the loading overlay during submission. If submission throws, the alert restores the submitted values if both fields are still empty.
+
 ```swift
 @State private var isAlertPresented = false
 
@@ -198,7 +200,7 @@ MyView()
 ```
 
 #### Confirmation Prompt
-Pass the buttons as values, so you can build them conditionally. `isPresented` is a plain `Bool`, and every way of dismissing the dialog (Escape, clicking away, or the cancel button) runs the cancel action. A button with `isDefault: true` takes the Return key.
+Pass the buttons as values, so you can build them conditionally. Compute `isPresented` from your state and clear that state in the cancel action. SwiftUI can also invoke the cancel action as it dismisses the dialog after a button press, so make it safe to call more than once. On iOS and macOS, `isDefault: true` assigns the Return shortcut to a button.
 ```swift
 @State private var pendingFile: FileItem?
 
@@ -220,7 +222,7 @@ MyView()
 ```
 
 #### Alert Prompt
-An alert with one text field. You own the text binding, so you can fill the field in before the alert appears, for example a rename that opens on the current name. Presentation works like `confirmationPrompt`: `isPresented` is a plain `Bool`, and every dismissal runs the cancel action.
+An alert with one text field. You own the text binding, so you can fill the field in before the alert appears, for example a rename that opens on the current name. As with `confirmationPrompt`, compute `isPresented` from your state and use a cancel action that can safely clear that state again on dismissal.
 ```swift
 @State private var renamingFile: FileItem?
 @State private var renameText = ""
@@ -244,7 +246,7 @@ MyView()
 ```
 
 #### Text Field Alert
-Edit an optional item with one text field. The alert shows while the item is set, and every button sets it back to `nil`. You own the text binding, so you can fill the field in first. Save is disabled while `isValid` returns `false`, and you can add a second, destructive button.
+Edit an optional item with one text field. The alert shows while the item is set and resets it to `nil` on dismissal. You own the text binding, so you can fill the field in first. Save is disabled while `isValid` returns `false`, and you can add a second, destructive button.
 ```swift
 @State private var renamingFile: FileItem?
 @State private var renameText = ""
@@ -501,7 +503,7 @@ Window("My App", id: "main") {
 #endif
 ```
 
-Use it once per window. To close the window from the action, call `NSWindow.close()`, because `performClose(_:)` runs the action again. The window's delegate isn't asked `windowShouldClose(_:)` while the modifier is active.
+Use it once per window and keep the window’s close button enabled. To close the window from the action, call `NSWindow.close()`, because `performClose(_:)` runs the action again. The modifier bypasses the window delegate’s `windowShouldClose(_:)` callback.
 
 To ask the user before the app quits, create a `QuitController` and return its `terminateReply()` from `applicationShouldTerminate(_:)`. Its closure returns the confirmation to show, or nil to quit without asking. This app asks when its window is closed, but not on ⌘Q:
 
@@ -545,6 +547,8 @@ The `.quitCommand` trigger covers ⌘Q, the app menu, the Dock, logging out and 
 
 ### List & Row Utilities
 Create interactive list rows with tappable actions, swipe-to-delete, and empty state handling:
+
+Omit `tint` on `.tappable` to inherit the chevron color set by `.rowItemTint(_:)` on the enclosing view.
 
 ```swift
 // Display empty state view when list is empty

@@ -176,9 +176,7 @@ func withNnErrorHandling(accentColor: Color = .white, alertButtonText: String = 
 
 ## Alert Modifiers
 
-All alert modifiers below bind the dominant button to `.keyboardShortcut(.defaultAction)` — Return triggers it on macOS, and iPad hardware keyboards behave the same. iPhones without a hardware keyboard are unaffected.
-
-**watchOS:** the shortcut is compiled out (`#if !os(watchOS)`) — watchOS has no `keyboardShortcut` API. The same guard applies to the error alert raised by `.withNnErrorHandling()`. Buttons behave identically otherwise; only the hardware-key binding is absent.
+`.asyncAlert()`, `.singleFieldAlert()`, and `.doubleFieldAlert()` require a `.withNnErrorHandling()` ancestor. They bind Return to the async action. Both `.showingAlert()` overloads, `.showingError(error:)`, and the error alert raised by `.withNnErrorHandling()` bind Return to their dismiss button. The prompts below have their own shortcut rules. All of these explicit Return shortcuts are omitted on watchOS.
 
 ### `.asyncAlert(_:isPresented:buttonInfo:cancelInfo:hideLoadingIndicator:action:cancelAction:alertView:)`
 
@@ -215,11 +213,11 @@ func singleFieldAlert(
 ) -> some View
 ```
 
-**Note:** Field text is cleared on cancel and as soon as the action starts, so the alert opens empty even if it is presented again during a slow save. If the action throws, the submitted text is restored, unless new text has been typed in the meantime.
+The field clears when the cancel button runs and before the save awaits the action. If the action throws, the submitted text is restored only if the field is still empty at that point. Set `hideLoadingIndicator: true` to suppress the loading overlay during the save.
 
 ### `.doubleFieldAlert(_:isPresented:firstFieldInfo:secondFieldInfo:buttonInfo:cancelInfo:hideLoadingIndicator:action:)`
 
-Alert with two text fields. Both fields are cleared on cancel and as soon as the action starts. If the action throws, the submitted text is restored, unless either field has new text.
+Alert with two text fields. Both fields clear when the cancel button runs and before the save awaits the action. If the action throws, the submitted text is restored only if both fields are empty at that point.
 
 ```swift
 func doubleFieldAlert(
@@ -303,9 +301,9 @@ func confirmationPrompt(
 - `choices`: action buttons, shown in order.
 - `cancel`: the single `.cancel`-role button.
 
-**`isPresented` is a plain `Bool`, not a `Binding`.** Derive it from the state that triggers the prompt (e.g. `pendingFile != nil`). Every dismissal (Escape, clicking away, or the cancel button) runs `cancel.action`, so that action must clear the triggering state. Choice actions must clear it too, or the dialog will reappear.
+**Derive the plain `Bool` `isPresented` from the triggering state**, such as `pendingFile != nil`. The Cancel button calls `cancel.action` directly, and SwiftUI dismissal also calls it, including after a choice. Use a repeatable cleanup action such as clearing the pending item.
 
-**Return key:** unlike the modifiers above (and like `.alertPrompt` below), no button is the default automatically. A choice or the cancel button with `isDefault: true` gets `.keyboardShortcut(.defaultAction)`. Mark at most one. The shortcut is compiled out on watchOS.
+**Return key** — Set `isDefault: true` on at most one choice or on the cancel button to give it `.keyboardShortcut(.defaultAction)`. The shortcut is omitted on watchOS.
 
 ```swift
 @State private var pendingFile: FileItem?
@@ -339,7 +337,7 @@ public struct ConfirmationChoice {
 
 ### Struct: ConfirmationCancel
 
-The dismissing button in a `confirmationPrompt` or `alertPrompt`. It has no `role` parameter: the modifier always applies `.cancel`, since SwiftUI needs exactly one cancel button for Escape to dismiss. Its `action` also runs on every other dismissal.
+The dismissing button in a `confirmationPrompt` or `alertPrompt`. The modifier gives it the `.cancel` role so SwiftUI can dismiss with Escape. Its action also handles dismissal, so keep any cleanup safe to repeat.
 
 ```swift
 public struct ConfirmationCancel {
@@ -367,7 +365,7 @@ func alertPrompt(
 - The confirm action is synchronous and reads the caller's binding. Nothing is passed to it.
 - `confirm.role` is the caller's choice (often `nil`). It is not forced to `.destructive`.
 
-**`isPresented` is a plain `Bool`**, with the same contract as `confirmationPrompt`: every dismissal runs `cancel.action`, so both the confirm and cancel actions must clear the triggering state.
+**`isPresented` is a plain `Bool`** and follows the same dismissal contract as `.confirmationPrompt()`. Use `cancel.action` to clear the triggering state, including when the alert dismisses after confirmation.
 
 **Return key:** same as `confirmationPrompt`. Only a button with `isDefault: true` gets `.keyboardShortcut(.defaultAction)`, and the shortcut is compiled out on watchOS.
 
@@ -435,7 +433,7 @@ func textFieldAlert<Item>(
 
 **Choosing a one-field alert:**
 - `.textFieldAlert`: edits an optional item, with validation or a second action.
-- `.singleFieldAlert`: the action is `async throws` and should show the loading indicator and error alert. It owns its text, so the field can't be pre-filled.
+- `.singleFieldAlert`: runs an `async throws` action with error handling and a loading overlay by default. The modifier owns the field text.
 - `.alertPrompt`: presentation is a plain `Bool`, and the caller sets the confirm button's role and Return key. It has no validation or second action.
 
 ```swift
@@ -577,7 +575,7 @@ func asyncConfirmation(
 
 Swipe-to-delete with confirmation dialog. Uses both `AccessibleLabelInfo` (swipe button) and `AccessibleItemInfo` (alert button).
 
-With `skipConfirmation: true`, the swipe button runs `delete` immediately and shows no dialog, so `message`, `swipeButtonRole`, and `alertButtonInfo` are unused.
+Keep the active row under `.withNnErrorHandling()` in either mode. By default, tapping the swipe button opens the confirmation dialog without showing a loading overlay. The overlay appears while the confirmed delete runs. With `skipConfirmation: true`, tapping the swipe button runs `delete` with the overlay and bypasses the dialog and its settings (`message`, `swipeButtonRole`, and `alertButtonInfo`).
 
 ```swift
 func withSwipeDelete(
