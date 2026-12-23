@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- On macOS, `.onCloseButton(perform:)` runs an action instead of closing the window when its close button is clicked or ⌘W is pressed.
+
 ## [5.0.1] - 2026-12-13
 
 ### Fixed

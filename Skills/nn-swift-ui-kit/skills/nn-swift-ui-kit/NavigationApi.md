@@ -1,6 +1,6 @@
 # Navigation API
 
-Navigation bar modifiers, tab item configuration, reorderable tabs (macOS), conditional view modifiers, gesture handlers, and custom input views.
+Navigation bar modifiers, tab item configuration, reorderable tabs (macOS), window close handling (macOS), conditional view modifiers, gesture handlers, and custom input views.
 
 ---
 
@@ -386,6 +386,39 @@ struct CustomTabBar: View {
 }
 #endif
 ```
+
+---
+
+## Window
+
+### `.onCloseButton(perform:)` — macOS only
+
+Runs an action when the view's window is asked to close by its close button or ⌘W, instead of closing the window. The window's own close behavior returns when the view leaves the window.
+
+```swift
+func onCloseButton(perform action: @escaping () -> Void) -> some View
+```
+
+#### Usage Example
+
+```swift
+#if os(macOS)
+Window("My App", id: "main") {
+    ContentView()
+        .onCloseButton {
+            NSApplication.shared.terminate(nil)
+        }
+}
+#endif
+```
+
+**Limits:**
+- Use it once per window. If two views use it, the last one added wins. If that one leaves first, the window's own close behavior returns and the other view's action no longer runs.
+- To close the window from the action, call `NSWindow.close()`. `performClose(_:)` runs the action again.
+- The window's delegate isn't asked `windowShouldClose(_:)`, so a "save changes?" prompt that relies on it doesn't appear.
+- The window needs an enabled close button.
+- ⌘Q doesn't run the action. An app that asks before quitting still needs `applicationShouldTerminate(_:)`.
+- Closing a native window tab with its own ✕ hasn't been tested, so don't rely on the modifier there.
 
 ---
 

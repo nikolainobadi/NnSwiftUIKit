@@ -17,6 +17,7 @@ NnSwiftUIKit is a comprehensive Swift package offering reusable SwiftUI componen
   - [Custom View Modifiers](#custom-view-modifiers)
   - [Navigation & Toolbar](#navigation--toolbar)
   - [Tab Bar Utilities](#tab-bar-utilities)
+  - [Window Utilities](#window-utilities)
   - [List & Row Utilities](#list--row-utilities)
   - [Async Task Helpers](#async-task-helpers)
 - [License](#license)
@@ -46,6 +47,9 @@ NnSwiftUIKit is a comprehensive Swift package offering reusable SwiftUI componen
 - **Tab Bar Utilities**:
   - **NnTabItem Protocol**: Conform any enum or struct to describe a tab once and apply it consistently via `.asTabItem(_:)`.
   - **Drag-and-Drop Tab Reordering (macOS)**: Use `.reorderableTab(...)` and `TabEndDropZone` together for animated, drag-driven tab reordering with a trailing drop target.
+
+- **Window Utilities**:
+  - **Custom Close Action (macOS)**: Use `.onCloseButton(perform:)` to run an action instead of closing the window when its close button is clicked or ⌘W is pressed.
 
 - **Utility Extensions**:
   - **String+Extensions**: String utilities like trimming extra whitespace and adding line breaks.
@@ -481,6 +485,22 @@ struct CustomTabBar: View {
 }
 #endif
 ```
+
+### Window Utilities
+On macOS, use `.onCloseButton(perform:)` to run an action instead of closing the window when its close button is clicked or ⌘W is pressed. For example, quit the app when its main window is closed:
+
+```swift
+#if os(macOS)
+Window("My App", id: "main") {
+    ContentView()
+        .onCloseButton {
+            NSApplication.shared.terminate(nil)
+        }
+}
+#endif
+```
+
+Use it once per window. To close the window from the action, call `NSWindow.close()`, because `performClose(_:)` runs the action again. The window's delegate isn't asked `windowShouldClose(_:)` while the modifier is active.
 
 ### List & Row Utilities
 Create interactive list rows with tappable actions, swipe-to-delete, and empty state handling:
