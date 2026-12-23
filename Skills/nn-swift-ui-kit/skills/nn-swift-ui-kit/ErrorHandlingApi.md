@@ -248,9 +248,38 @@ func showingAlert(
 ) -> some View
 ```
 
+### `.showingAlert(item:cancelInfo:)`
+
+Dismiss-only alert driven by an optional `AlertItem`. Presents while `item` is non-nil, and resets it to `nil` on dismiss. The button label resolves as in `.showingAlert(_:message:...)` above.
+
+```swift
+public protocol AlertItem: Identifiable, Sendable {
+    var title: String { get }
+    var message: String { get }
+}
+
+func showingAlert<Item: AlertItem>(
+    item: Binding<Item?>,
+    cancelInfo: AccessibleItemInfo? = nil
+) -> some View
+```
+
+```swift
+struct SyncAlert: AlertItem {
+    let id = UUID()
+    let title: String
+    let message: String
+}
+
+@State private var syncAlert: SyncAlert?
+
+MyView()
+    .showingAlert(item: $syncAlert)
+```
+
 ### `.showingError(error:)`
 
-Presents an alert from an `Error?` binding. Uses `.constant(error != nil)` for presentation — the binding is never automatically reset to nil on dismiss.
+Presents a dismiss-only alert while an `Error?` binding is non-nil, and resets the binding to `nil` on dismiss. An `NnDisplayableError` supplies the alert's `title` and `message`. Any other error is titled "Error" and shows its `localizedDescription`. Doesn't need `.withNnErrorHandling()`.
 
 ```swift
 func showingError(error: Binding<Error?>) -> some View
@@ -597,5 +626,4 @@ func sheetWithErrorHandling<Item: Identifiable, Sheet: View>(
 - **Use `hideLoadingIndicator: true` for background work** — `.throwingTask()` and `.delayedOnAppear()` default to hiding the spinner. Explicit async actions (buttons, submits) default to showing it.
 - **Sheet error handling is scoped** — `.sheetWithErrorHandling()` creates an independent error context. Errors in sheets don't affect the parent. This is intentional — use it for modal flows.
 - **`singleFieldAlert` vs `doubleFieldAlert` clearing** — `singleFieldAlert` does NOT clear the field on successful submit (only on cancel). `doubleFieldAlert` clears on both. Plan your field state accordingly.
-- **`.showingError(error:)` does not auto-reset** — The error binding is not cleared on alert dismiss. Reset it manually in your view logic.
 - **Haptics fire before the action** — `AsyncTryButton` haptics trigger before the async work starts, not on completion.

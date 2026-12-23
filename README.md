@@ -159,6 +159,23 @@ MyView()
     )
 ```
 
+#### Item Alert
+Conform a type to `AlertItem` to show a dismiss-only alert whenever an optional value is set. Dismissing the alert sets the value back to `nil`.
+```swift
+struct SyncAlert: AlertItem {
+    let id = UUID()
+    let title: String
+    let message: String
+}
+
+@State private var syncAlert: SyncAlert?
+
+MyView()
+    .showingAlert(item: $syncAlert)
+
+// Set syncAlert = SyncAlert(title: "Sync Complete", message: "Everything is up to date.")
+```
+
 #### Confirmation Alert
 ```swift
 @State private var isConfirmPresented = false
