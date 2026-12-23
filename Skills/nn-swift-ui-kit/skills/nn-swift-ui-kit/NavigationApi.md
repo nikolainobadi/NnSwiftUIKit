@@ -1,6 +1,6 @@
 # Navigation API
 
-Navigation bar modifiers, tab item configuration, reorderable tabs (macOS), conditional view modifiers, gesture handlers, and custom input views.
+Navigation bar modifiers, tab item configuration, reorderable tabs (macOS), window close handling (macOS), quit confirmation (macOS), conditional view modifiers, gesture handlers, and custom input views.
 
 ---
 
@@ -386,6 +386,129 @@ struct CustomTabBar: View {
 }
 #endif
 ```
+
+---
+
+## Window
+
+### `.onCloseButton(perform:)` — macOS only
+
+Runs an action when the view's window is asked to close by its close button or ⌘W, instead of closing the window. The window's own close behavior returns when the view leaves the window.
+
+```swift
+func onCloseButton(perform action: @escaping () -> Void) -> some View
+```
+
+#### Usage Example
+
+```swift
+#if os(macOS)
+Window("My App", id: "main") {
+    ContentView()
+        .onCloseButton {
+            NSApplication.shared.terminate(nil)
+        }
+}
+#endif
+```
+
+**Limits:**
+- Use it once per window. If two views use it, the last one added wins. If that one leaves first, the window's own close behavior returns and the other view's action no longer runs.
+- To close the window from the action, call `NSWindow.close()`. `performClose(_:)` runs the action again.
+- The window's delegate isn't asked `windowShouldClose(_:)`, so a "save changes?" prompt that relies on it doesn't appear.
+- The window needs an enabled close button.
+- ⌘Q doesn't run the action. To ask before quitting, use `QuitController`, described below.
+- Closing a native window tab with its own ✕ hasn't been tested, so don't rely on the modifier there.
+
+### `QuitController` — macOS only
+
+Decides whether the app can quit, asking the user first when the app has something to confirm. It's a `@MainActor` class.
+
+```swift
+init(confirmation: @escaping @MainActor (QuitTrigger) -> QuitConfirmation?)
+
+func terminateReply() -> NSApplication.TerminateReply
+func quitFromCloseButton()
+```
+
+- `confirmation` returns what to ask before quitting, or nil to quit without asking. It runs on every quit attempt, so it can depend on what the app is doing at that moment.
+- `terminateReply()` is the answer to return from `applicationShouldTerminate(_:)`.
+- `quitFromCloseButton()` quits the app with `.closeButton` as the trigger. Pass it to `.onCloseButton(perform:)`.
+
+### `QuitTrigger` — macOS only
+
+What started a quit.
+
+```swift
+enum QuitTrigger: Sendable {
+    case quitCommand
+    case closeButton
+}
+```
+
+- `.quitCommand`: ⌘Q, the app menu, the Dock, logging out, or anything else that asks the app to quit.
+- `.closeButton`: `quitFromCloseButton()` was called.
+
+### `QuitConfirmation` — macOS only
+
+The text of the alert that asks the user before the app quits.
+
+```swift
+struct QuitConfirmation: Equatable, Sendable {
+    let title: String
+    let message: String
+    let confirmTitle: String
+    let cancelTitle: String
+
+    init(title: String, message: String, confirmTitle: String = "Quit", cancelTitle: String = "Cancel")
+}
+```
+
+#### Usage Example
+
+This app asks before quitting when its window is closed, and quits without asking on ⌘Q:
+
+```swift
+#if os(macOS)
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    var quitController: QuitController?
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        quitController?.terminateReply() ?? .terminateNow
+    }
+}
+
+struct MyApp: App {
+    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
+
+    private let quitController: QuitController
+
+    init() {
+        let quitController = QuitController { trigger in
+            guard trigger == .closeButton else { return nil }
+
+            return .init(title: "Quit My App?", message: "Closing this window quits My App.")
+        }
+
+        self.quitController = quitController
+        appDelegate.quitController = quitController
+    }
+
+    var body: some Scene {
+        Window("My App", id: "main") {
+            ContentView()
+                .onCloseButton(perform: quitController.quitFromCloseButton)
+        }
+    }
+}
+#endif
+```
+
+**Limits:**
+- The app must return `terminateReply()` from `applicationShouldTerminate(_:)`. Without that, it quits without asking.
+- SwiftUI creates the app delegate itself, so the app has to hand it the controller at launch, as in the example's `init()`.
+- The alert blocks the main thread until the user answers. `.terminateLater` isn't supported.
+- `.quitCommand` includes logging out and shutting down, so a confirmation can hold those up.
 
 ---
 

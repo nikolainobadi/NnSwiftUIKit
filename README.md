@@ -17,6 +17,7 @@ NnSwiftUIKit is a comprehensive Swift package offering reusable SwiftUI componen
   - [Custom View Modifiers](#custom-view-modifiers)
   - [Navigation & Toolbar](#navigation--toolbar)
   - [Tab Bar Utilities](#tab-bar-utilities)
+  - [Window Utilities](#window-utilities)
   - [List & Row Utilities](#list--row-utilities)
   - [Async Task Helpers](#async-task-helpers)
 - [License](#license)
@@ -46,6 +47,10 @@ NnSwiftUIKit is a comprehensive Swift package offering reusable SwiftUI componen
 - **Tab Bar Utilities**:
   - **NnTabItem Protocol**: Conform any enum or struct to describe a tab once and apply it consistently via `.asTabItem(_:)`.
   - **Drag-and-Drop Tab Reordering (macOS)**: Use `.reorderableTab(...)` and `TabEndDropZone` together for animated, drag-driven tab reordering with a trailing drop target.
+
+- **Window Utilities**:
+  - **Custom Close Action (macOS)**: Use `.onCloseButton(perform:)` to run an action instead of closing the window when its close button is clicked or ⌘W is pressed.
+  - **Quit Confirmation (macOS)**: Use `QuitController` to ask the user before the app quits, with your own rules and wording.
 
 - **Utility Extensions**:
   - **String+Extensions**: String utilities like trimming extra whitespace and adding line breaks.
@@ -481,6 +486,62 @@ struct CustomTabBar: View {
 }
 #endif
 ```
+
+### Window Utilities
+On macOS, use `.onCloseButton(perform:)` to run an action instead of closing the window when its close button is clicked or ⌘W is pressed. For example, quit the app when its main window is closed:
+
+```swift
+#if os(macOS)
+Window("My App", id: "main") {
+    ContentView()
+        .onCloseButton {
+            NSApplication.shared.terminate(nil)
+        }
+}
+#endif
+```
+
+Use it once per window. To close the window from the action, call `NSWindow.close()`, because `performClose(_:)` runs the action again. The window's delegate isn't asked `windowShouldClose(_:)` while the modifier is active.
+
+To ask the user before the app quits, create a `QuitController` and return its `terminateReply()` from `applicationShouldTerminate(_:)`. Its closure returns the confirmation to show, or nil to quit without asking. This app asks when its window is closed, but not on ⌘Q:
+
+```swift
+#if os(macOS)
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    var quitController: QuitController?
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        quitController?.terminateReply() ?? .terminateNow
+    }
+}
+
+struct MyApp: App {
+    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
+
+    private let quitController: QuitController
+
+    init() {
+        let quitController = QuitController { trigger in
+            guard trigger == .closeButton else { return nil }
+
+            return .init(title: "Quit My App?", message: "Closing this window quits My App.")
+        }
+
+        self.quitController = quitController
+        appDelegate.quitController = quitController
+    }
+
+    var body: some Scene {
+        Window("My App", id: "main") {
+            ContentView()
+                .onCloseButton(perform: quitController.quitFromCloseButton)
+        }
+    }
+}
+#endif
+```
+
+The `.quitCommand` trigger covers ⌘Q, the app menu, the Dock, logging out and shutting down, so a confirmation for it can hold up a logout.
 
 ### List & Row Utilities
 Create interactive list rows with tappable actions, swipe-to-delete, and empty state handling:

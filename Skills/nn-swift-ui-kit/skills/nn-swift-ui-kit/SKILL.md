@@ -20,7 +20,7 @@ reference change in the same PR. Source of truth is `Sources/NnSwiftUIKit/`.
 |------|---------|-----------|
 | `ErrorHandlingApi.md` | Error handling system, async action modifiers, alerts, accessibility types | Working with NnErrorHandlingContext, AsyncTryButton, alert modifiers, `AlertItem`, `.showingAlert(item:)`, `.confirmationPrompt()`, `.alertPrompt()`, `.textFieldAlert()`, async action modifiers, AccessibleItemInfo |
 | `AppearanceApi.md` | Font system, styling modifiers, gradient backgrounds, visual transforms | Configuring fonts, applying gradients, styling rows, using ToggleCheckboxStyle, unfold animations |
-| `NavigationApi.md` | Navigation bar modifiers, tab item configuration, reorderable tabs (macOS), conditional view modifiers, gestures, custom views | Adding nav bar buttons, dismiss buttons, discard changes, configuring tabs with NnTabItem, drag-and-drop tab reordering on macOS, conditional rendering, SliderStepperView, OptionalStepper |
+| `NavigationApi.md` | Navigation bar modifiers, tab item configuration, reorderable tabs (macOS), window close handling with `.onCloseButton(perform:)` (macOS), quit confirmation with `QuitController` (macOS), conditional view modifiers, gestures, custom views | Adding nav bar buttons, dismiss buttons, discard changes, configuring tabs with NnTabItem, drag-and-drop tab reordering on macOS, replacing what a window's close button or ⌘W does on macOS with `.onCloseButton(perform:)`, asking the user before a macOS app quits with `QuitController`, conditional rendering, SliderStepperView, OptionalStepper |
 
 ## Quick Reference
 
@@ -31,6 +31,7 @@ reference change in the same PR. Source of truth is `Sources/NnSwiftUIKit/`.
 - **Navigation**: `.withNavBarButton()`, `.withNavBarDismissButton()`, `.withDiscardChangesNavBarDismissButton()` compose a nav bar button chain
 - **Custom views**: `SliderStepperView` for combined slider+stepper, `OptionalStepper` for optional Int binding (iOS only)
 - **Tab bar**: Conform a model to `NnTabItem` and apply `.asTabItem(_:)`; on macOS, use `.reorderableTab(...)` + `TabEndDropZone` for drag-and-drop reordering
+- **Window**: On macOS, `.onCloseButton(perform:)` runs an action instead of closing the window when the close button is clicked or ⌘W is pressed; use it once per window. `QuitController` asks the user before the app quits; return its `terminateReply()` from `applicationShouldTerminate(_:)`
 
 ## Examples
 
