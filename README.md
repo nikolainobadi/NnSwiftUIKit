@@ -238,6 +238,31 @@ MyView()
 // Set renameText = file.name before setting renamingFile = file
 ```
 
+#### Text Field Alert
+Edit an optional item with one text field. The alert shows while the item is set, and every button sets it back to `nil`. You own the text binding, so you can fill the field in first. Save is disabled while `isValid` returns `false`, and you can add a second, destructive button.
+```swift
+@State private var renamingFile: FileItem?
+@State private var renameText = ""
+
+MyView()
+    .textFieldAlert(
+        "Rename File",
+        item: $renamingFile,
+        text: $renameText,
+        placeholder: { $0.name },
+        isValid: { !$0.isEmpty },
+        onSave: { file, newName in
+            // Rename the file
+        },
+        secondaryInfo: .init(prompt: "Reset to Default"),
+        onSecondary: { file in
+            // Reset the name
+        }
+    )
+
+// Set renameText = file.name before setting renamingFile = file
+```
+
 ### Custom View Modifiers
 #### Apply Gradient Background
 ```swift

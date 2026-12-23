@@ -404,6 +404,64 @@ public struct AlertField {
 }
 ```
 
+### `.textFieldAlert(_:message:item:text:placeholder:disableAutocorrection:isValid:saveInfo:cancelInfo:onSave:secondaryInfo:onSecondary:)`
+
+Alert with one text field for editing an optional item. Presents while `item` is non-nil, and resets it to `nil` on every dismissal. Not async, and not routed through `NnErrorHandlingContext`.
+
+```swift
+func textFieldAlert<Item>(
+    _ title: String,
+    message: String? = nil,
+    item: Binding<Item?>,
+    text: Binding<String>,
+    placeholder: @escaping (Item) -> String,
+    disableAutocorrection: Bool = false,
+    isValid: @escaping (String) -> Bool = { _ in true },
+    saveInfo: AccessibleItemInfo = .init(prompt: "Save"),
+    cancelInfo: AccessibleItemInfo = .init(prompt: "Cancel"),
+    onSave: @escaping (Item, String) -> Void,
+    secondaryInfo: AccessibleItemInfo? = nil,
+    onSecondary: ((Item) -> Void)? = nil
+) -> some View
+```
+
+- `Item` has no protocol requirements.
+- `text`: owned by the caller. Set it before setting `item` to pre-fill the field. The modifier never clears it.
+- `isValid`: the save button is disabled while this returns `false`.
+- `onSave` and `onSecondary`: receive the presented item, so they don't need to read or clear the `item` binding.
+- `secondaryInfo` and `onSecondary`: add a destructive button. It appears only when both are non-nil.
+
+**Return key:** no button gets `.keyboardShortcut(.defaultAction)`.
+
+**Choosing a one-field alert:**
+- `.textFieldAlert`: edits an optional item, with validation or a second action.
+- `.singleFieldAlert`: the action is `async throws` and should show the loading indicator and error alert. It owns its text, so the field can't be pre-filled.
+- `.alertPrompt`: presentation is a plain `Bool`, and the caller sets the confirm button's role and Return key. It has no validation or second action.
+
+```swift
+@State private var renamingFile: FileItem?
+@State private var renameText = ""
+
+MyView()
+    .textFieldAlert(
+        "Rename File",
+        message: "The name can't be empty.",
+        item: $renamingFile,
+        text: $renameText,
+        placeholder: { $0.name },
+        isValid: { !$0.isEmpty },
+        onSave: { file, newName in rename(file, to: newName) },
+        secondaryInfo: .init(prompt: "Reset to Default"),
+        onSecondary: { file in resetName(of: file) }
+    )
+
+// Seed the field before presenting:
+func beginRename(_ file: FileItem) {
+    renameText = file.name
+    renamingFile = file
+}
+```
+
 ---
 
 ## Async Action Modifiers
