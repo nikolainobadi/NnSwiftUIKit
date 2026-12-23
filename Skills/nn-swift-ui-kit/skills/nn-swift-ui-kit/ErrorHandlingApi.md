@@ -47,10 +47,10 @@ Use `performAction` to run custom actions through the injected context. The load
 
 ### Internal Flow
 
-1. Sets `isLoading = true` (unless `hideLoadingIndicator` is true)
+1. Counts the action as loading (unless `hideLoadingIndicator` is true). `isLoading` is true while at least one counted action is running
 2. Spawns a `Task` on `@MainActor`, awaits the action
 3. On throw: creates `NnErrorAlert` from the error and stores it in `currentAlert`, which presents the alert
-4. Always sets `isLoading = false` after completion, regardless of success/failure
+4. Stops counting the action after completion, regardless of success/failure. When actions overlap, the loading indicator stays visible until the last counted one finishes
 5. When the user dismisses the alert, `currentAlert` is cleared
 
 If the thrown error conforms to `NnDisplayableError`, the alert uses `error.title` and `error.message`. Otherwise falls back to `"Error"` / `error.localizedDescription`.
@@ -215,7 +215,7 @@ func singleFieldAlert(
 ) -> some View
 ```
 
-**Note:** Field text is **not** cleared on successful submit — only cleared on cancel. This differs from `doubleFieldAlert` which clears on both success and cancel.
+**Note:** Field text is cleared on success and on cancel, as in `doubleFieldAlert`. If the action throws, the text is kept, so it is still there when the alert is presented again.
 
 ### `.doubleFieldAlert(_:isPresented:firstFieldInfo:secondFieldInfo:buttonInfo:cancelInfo:hideLoadingIndicator:action:)`
 
@@ -363,7 +363,7 @@ func alertPrompt(
 ```
 
 **How it differs from `.singleFieldAlert`:**
-- The caller owns the text binding (through `AlertField`), so the field can be filled in before the alert appears, e.g. a rename that opens on the current name. `.singleFieldAlert` keeps its own field state and always opens empty.
+- The caller owns the text binding (through `AlertField`), so the field can be filled in before the alert appears, e.g. a rename that opens on the current name. `.singleFieldAlert` keeps its own field state and opens empty, unless the last action failed, in which case the text is kept.
 - The confirm action is synchronous and reads the caller's binding. Nothing is passed to it.
 - `confirm.role` is the caller's choice (often `nil`). It is not forced to `.destructive`.
 
@@ -683,5 +683,4 @@ func sheetWithErrorHandling<Item: Identifiable, Sheet: View>(
 - **Conform errors to `NnDisplayableError`** — Without conformance, error alerts show generic `localizedDescription`. Custom `title` and `message` provide better UX.
 - **Use `hideLoadingIndicator: true` for background work** — `.throwingTask()` and `.delayedOnAppear()` default to hiding the spinner. Explicit async actions (buttons, submits) default to showing it.
 - **Sheet error handling is scoped** — `.sheetWithErrorHandling()` creates an independent error context. Errors in sheets don't affect the parent. This is intentional — use it for modal flows.
-- **`singleFieldAlert` vs `doubleFieldAlert` clearing** — `singleFieldAlert` does NOT clear the field on successful submit (only on cancel). `doubleFieldAlert` clears on both. Plan your field state accordingly.
 - **Haptics fire before the action** — `AsyncTryButton` haptics trigger before the async work starts, not on completion.
